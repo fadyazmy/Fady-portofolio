@@ -1,6 +1,6 @@
 /**
  * FADY AZMY — PORTFOLIO CLIENT JAVASCRIPT
- * Junior E-commerce Media Buyer & Content Specialist
+ * Social Media Manager
  * Pure Vanilla JavaScript (ES6+)
  */
 
@@ -25,51 +25,51 @@
 // ============================================================================
 const portfolioVideos = [
   {
-    thumbnail: 'images/silversands-ora-thumbnail.webp',
+    thumbnail: '/images/silversands-ora-thumbnail.webp',
     title: 'SILVERSANDS - ORA',
     instagramUrl: 'https://drive.google.com/file/d/1U5F3L5iDKaCdt8W6i939ggd9ydy9r6QR/view?usp=sharing'
   },
   {
-    thumbnail: 'images/disney-land-thumbnail.webp',
+    thumbnail: '/images/disney-land-thumbnail.webp',
     title: 'THE DISNEY LAND CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/1vvT52OAPK_BOy-jZ2AAEYGQJkhnf65IM/view?usp=sharing'
   },
   {
-    thumbnail: 'images/vea-ilcazar-thumbnail.webp',
+    thumbnail: '/images/vea-ilcazar-thumbnail.webp',
     title: 'VEA ILCAZAR CAMPAIGN',
     views: 'Generated 114M+ EGP in Sales',
     highlight: '114M+',
     instagramUrl: 'https://drive.google.com/file/d/183al6ilHNVvtNeEE19igf3upLhnj_NpH/view?usp=drive_link'
   },
   {
-    thumbnail: 'images/aurhanz-cafe-thumbnail.webp',
+    thumbnail: '/images/aurhanz-cafe-thumbnail.webp',
     title: 'AURHANZ CAFE',
     instagramUrl: 'https://drive.google.com/file/d/1KHnT2H8hjSlsY42zqiCh73UFp7ZHUXXf/view?usp=drive_link'
   },
   {
-    thumbnail: 'images/working-shoots-thumbnail.webp',
+    thumbnail: '/images/working-shoots-thumbnail.webp',
     title: 'WORKING SHOOTS WITH ELKADY AUTO',
     instagramUrl: 'https://drive.google.com/file/d/1Ekx8GwmYk9AVQoZU9sMpC2Zl7NzI3WqY/view?usp=sharing'
   },
   {
-    thumbnail: 'images/tucson-n-line-thumbnail.webp',
+    thumbnail: '/images/tucson-n-line-thumbnail.webp',
     title: 'Tucson N Line 2025 - AFANDINA.MOTORS CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/12yg-RkmghL9U8rl3mRDQSOqBE_-PloBA/view?usp=sharing'
   },
   {
-    thumbnail: 'images/el-kady-auto-thumbnail.webp',
+    thumbnail: '/images/el-kady-auto-thumbnail.webp',
     title: 'EASY WITH ELKADY AUTO CAMPAIGN',
     views: '500K+ Views in 1 Week',
     instagramUrl: 'https://www.instagram.com/reel/DZQVsHCFEOn/?psln=MXBvNDkzZmgxYWliag=='
   },
   {
-    thumbnail: 'images/marq-gardens-thumbnail.webp',
+    thumbnail: '/images/marq-gardens-thumbnail.webp',
     title: 'MARQ GARDENS',
     instagramUrl: 'https://drive.google.com/file/d/1C2ksSnD8Dl55xpAVmv109xByDvN6-QrF/view?usp=drive_link'   // any link works (opens in a new tab)
     // no "views" line: it is simply left out when not given
   },
   {
-    thumbnail: 'images/reel-thumbnail.webp',
+    thumbnail: '/images/reel-thumbnail.webp',
     title: 'THE DREAM HOUSE',
     views: '110K+ Views across platforms',
     featured: true,                          // the card that is centered (and badged "Featured") when the page loads
@@ -77,49 +77,49 @@ const portfolioVideos = [
     tag: 'Content Creation & Real Estate Ad'    // optional
   },
   {
-    thumbnail: 'images/client-demands-thumbnail.webp',
+    thumbnail: '/images/client-demands-thumbnail.webp',
     title: 'UNREASONABLE CLIENT DEMANDS',
     views: '1.5M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DbTB1VdIQNO/'
   },
   {
-    thumbnail: 'images/manager-message-thumbnail.webp',
+    thumbnail: '/images/manager-message-thumbnail.webp',
     title: 'A MESSAGE TO MY MANAGER',
     views: '16M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DWhAGaUE5x7/'
   },
   {
-    thumbnail: 'images/senior-sales-thumbnail.webp',
+    thumbnail: '/images/senior-sales-thumbnail.webp',
     title: 'So called Senior Sales?',
     views: '50K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DXmDX8aiF9h/'
   },
   {
-    thumbnail: 'images/christmas-2026-part2-thumbnail.webp',
+    thumbnail: '/images/christmas-2026-part2-thumbnail.webp',
     title: 'CHRISTMAS 2026 PART 2',
     views: '170K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DSh6BePDsqt/'
   },
   {
-    thumbnail: 'images/fully-finished-thumbnail.webp',
+    thumbnail: '/images/fully-finished-thumbnail.webp',
     title: 'Mountain view 1.1 Campaign',
     views: 'Generated 47M+ EGP in Sales',
     highlight: '47M+',                           // optional: the part of the line shown highlighted
     instagramUrl: 'https://drive.google.com/file/d/1ubluyo-F04PJtSy0If_oyBqNLrgGH4AI/view?usp=drive_link'   // any link works (opens in a new tab)
   },
   {
-    thumbnail: 'images/alamein-city-towers-thumbnail.webp',
+    thumbnail: '/images/alamein-city-towers-thumbnail.webp',
     title: 'ALAMEIN CITY TOWERS',
     instagramUrl: 'https://drive.google.com/file/d/1CW9O-CEyjLnuOu3tQNDvwSBlnIXB1pEl/view?usp=sharing'
   },
   {
-    thumbnail: 'images/orin-traffic-thumbnail.webp',
+    thumbnail: '/images/orin-traffic-thumbnail.webp',
     title: 'ORIN STORE TRAFFIC CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/10_hqgNMw0irWJCiPEGvdHiWWwYRR59pB/view?usp=sharing'
   }
   // Example — a second video (remove the // marks and put a comma after the block above):
   // {
-  //   thumbnail: 'images/second-reel-thumbnail.webp',
+  //   thumbnail: '/images/second-reel-thumbnail.webp',
   //   title: 'AFANDINA CARS SHOWROOM',
   //   views: '1.2M Views across platforms',
   //   instagramUrl: 'https://www.instagram.com/reel/XXXXXXXXXXX/',
@@ -379,6 +379,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 4. ACTIVE NAVIGATION LINK TRACKING
   // ==========================================================================
+  const NAV_ID = { '/': 'hero', '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work#reels': 'reels', '/work#ads': 'ads', '/contact': 'contact' };
+  const navId = link => NAV_ID[link.getAttribute('href')] || (link.getAttribute('href') || '').replace(/^#/, '');
   const sections = document.querySelectorAll('section[id]');
   const desktopNavLinks = document.querySelectorAll('.desktop-nav .nav-link');
 
@@ -393,13 +395,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
         desktopNavLinks.forEach(link => {
           link.classList.remove('active');
-          if (link.getAttribute('href') === `#${sectionId}`) {
+          if (navId(link) === sectionId) {
             link.classList.add('active');
           }
         });
         mobileNavLinks.forEach(link => {
           link.classList.remove('active');
-          if (link.getAttribute('href') === `#${sectionId}`) {
+          if (navId(link) === sectionId) {
             link.classList.add('active');
           }
         });
@@ -701,41 +703,81 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 9. SMOOTH SCROLL OFFSET CORRECTION FOR ANCHORS
   // ==========================================================================
-  // Pages: every menu button swaps the page inside this same tab (no new tab / link).
-  // work = Reels + Ads Design (View My Work), plus About, Skills, Experience, Results and Contact pages.
+  // Pages: every menu button opens its own real address (/about, /skills, /experience, /results, /work, /contact)
+  // but swaps the page inside this same tab, so it stays instant. Each address also exists as its own file for search engines.
   (function () {
     const root = document.documentElement;
-    const MAP = { work: 'work', reels: 'work', ads: 'work', about: 'about', skills: 'skills', experience: 'experience',
-                  projects: 'projects', results: 'projects', contact: 'contact', credentials: 'contact' };
+    const R = window.FA_ROUTE;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const current = function () { return root.getAttribute('data-view'); };
     function relayout() { void document.body.offsetHeight; window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll')); }   // scroll: refresh the active menu entry
-    function showView(v, push) {
+    function setMeta(view) {
+      const m = R.meta[view || 'home'];
+      if (!m) return;
+      document.title = m.title;
+      const put = function (sel, attr, val) { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
+      put('meta[name="description"]', 'content', m.desc);
+      put('link[rel="canonical"]', 'href', m.canonical);
+      put('meta[property="og:url"]', 'content', m.canonical);
+      put('meta[property="og:title"]', 'content', m.title);
+      put('meta[property="og:description"]', 'content', m.desc);
+      put('meta[name="twitter:title"]', 'content', m.title);
+      put('meta[name="twitter:description"]', 'content', m.desc);
+    }
+    function scrollToId(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.pageYOffset - 80;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+    }
+    function showView(v, push, anchor) {
+      const changed = current() !== v;
+      if (root.classList.contains('site-locked')) {
+        root.classList.add('site-revealing');                          // landing -> page: sections fade in
+        window.setTimeout(function () { root.classList.remove('site-revealing'); }, 1000);
+      }
       root.setAttribute('data-view', v);
       root.classList.remove('site-locked');
-      if (push && window.location.hash !== '#' + v) { try { history.pushState({ view: v }, '', '#' + v); } catch (_) {} }
+      setMeta(v);
+      if (push) { try { history.pushState({ view: v }, '', R.urlFor(v, anchor)); } catch (_) {} }
       relayout();
+      if (anchor) { requestAnimationFrame(function () { scrollToId(anchor); }); }
+      else if (changed) { window.scrollTo(0, 0); }
     }
     function showHome(push) {
       root.removeAttribute('data-view');
       root.classList.add('site-locked');           // back to the landing page: hero only
-      if (push) { try { history.pushState({ view: 'home' }, '', window.location.pathname + window.location.search); } catch (_) {} }
+      setMeta(null);
+      if (push) { try { history.pushState({ view: 'home' }, '', R.urlFor(null)); } catch (_) {} }
       relayout();
       window.scrollTo(0, 0);
     }
     document.addEventListener('click', function (e) {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const id = a.getAttribute('href').slice(1);
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const href = a.getAttribute('href') || '';
       if (a.classList.contains('back-to-top') && current()) {          // inside a page: just scroll up
-        e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+        e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return;
       }
-      if (id === 'hero') { if (current()) showHome(true); return; }
-      const v = MAP[id];
-      if (v && current() !== v) showView(v, true);
+      if (href === '#hero') { if (current()) { e.preventDefault(); showHome(true); } return; }
+      if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;    // anything that is not a page of this site
+      const parts = href.split('#');
+      const route = R.match(parts[0] || '/');
+      if (!route) return;
+      e.preventDefault();
+      const anchor = a.hasAttribute('data-own-scroll') ? '' : (parts[1] || '');
+      if (route.view === null) { if (current()) showHome(true); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (current() === route.view) {
+        if (anchor) { scrollToId(anchor); try { history.replaceState({ view: route.view }, '', R.urlFor(route.view, anchor)); } catch (_) {} }
+        else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        return;
+      }
+      showView(route.view, true, anchor);
     }, true);
     window.addEventListener('popstate', function () {
-      const v = MAP[window.location.hash.slice(1)];
-      if (v) showView(v, false); else if (current()) showHome(false);
+      const v = R.viewFromLocation();
+      if (v) showView(v, false, R.hashId()); else if (current()) showHome(false);
     });
     if (current()) relayout();
   })();
@@ -816,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // "View My Work" jumps straight to the Reels carousel and frames it nicely in the viewport
   (function initViewMyWork() {
-    const btn = document.querySelector('.hero-actions a[href="#reels"]');
+    const btn = document.querySelector('.hero-actions a[href="/work#reels"]');
     const section = document.getElementById('reels');
     const carousel = document.getElementById('reel-carousel');
     if (!btn || !section || !carousel) return;
@@ -830,7 +872,7 @@ document.addEventListener('DOMContentLoaded', () => {
       top = Math.max(top, window.scrollY + section.getBoundingClientRect().top - headerH + 40 - Math.max(0, free - r.height - 40));
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       carousel.dispatchEvent(new CustomEvent('reels:replay'));   // opening animation plays every time
-      try { history.replaceState({ view: 'work' }, '', '#work'); } catch (err) { /* ignore */ }
+      try { history.replaceState({ view: 'work' }, '', window.FA_ROUTE.urlFor('work')); } catch (err) { /* ignore */ }
     });
   })();
 

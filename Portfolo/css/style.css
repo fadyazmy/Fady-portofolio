@@ -1,6 +1,6 @@
 /* ==========================================================================
    FADY AZMY — PORTFOLIO DESIGN SYSTEM & STYLESHEET
-   Junior E-commerce Media Buyer & Content Specialist
+   Social Media Manager
    Pure Vanilla CSS3 Architecture
    ========================================================================== */
 
@@ -4842,3 +4842,44 @@ html[data-view="skills"] section[id]:not(#skills) { display: none !important; }
 html[data-view="experience"] section[id]:not(#experience) { display: none !important; }
 html[data-view="projects"] section[id]:not(#projects) { display: none !important; }
 html[data-view="contact"] section[id]:not(#credentials):not(#contact) { display: none !important; }
+
+
+/* ==========================================================================
+   Motion layer (GSAP + ScrollTrigger + Lenis, Blur Text, Light Rays, Star Border, counters)
+   Powered by js/motion.js. All of it is inert with prefers-reduced-motion.
+   ========================================================================== */
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto !important; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+.mo-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; user-select: none;
+}
+
+/* sections are animated by GSAP, so the old CSS transition must not fight it */
+.gsap-reveal { transition: none !important; }
+
+/* Blur Text */
+.bt-word { display: inline-block; white-space: nowrap; }
+.bt-ch { display: inline-block; will-change: transform, filter, opacity; }
+
+/* counters keep their final width, so nothing shifts while they count */
+.cnt { position: relative; display: inline-grid; font-variant-numeric: tabular-nums; }
+.cnt::before { content: attr(data-final); grid-area: 1 / 1; visibility: hidden; text-align: right; }   /* reserves the final width */
+.cnt-v { grid-area: 1 / 1; text-align: right; }
+
+/* Light Rays behind the hero */
+.hero-rays { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.hero-rays__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.hero-container { position: relative; z-index: 1; }
+
+/* Star Border on the main hero button */
+.star-border { position: relative; isolation: isolate; }
+.star-border__light {
+  position: absolute; top: -48px; left: -48px; z-index: -1;
+  width: calc(100% + 96px); height: calc(100% + 96px); pointer-events: none;
+}
