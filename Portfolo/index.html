@@ -37,7 +37,7 @@
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 
   <!-- Apply the saved theme before first paint, so the intro splash and page never flash the wrong colours -->
   <script>
@@ -51,6 +51,7 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/hx.css">
 
   <!-- Pages: every menu button opens its own address but swaps the page inside this same tab. Set before first paint. -->
   <script>
@@ -87,20 +88,6 @@
     (function () {
       if (window.FA_ROUTE.viewFromLocation()) return;
       document.documentElement.classList.add('site-locked');
-    })();
-  </script>
-  <!-- Intro splash: plays once per page load on the home address only. Added before first paint so the page never flashes;
-       without JS, or with reduced motion, the splash never shows. -->
-  <script>
-    (function () {
-      try {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        if (window.FA_ROUTE.viewFromLocation()) return;
-        document.documentElement.classList.add('intro-playing', 'intro-hold');
-        window.setTimeout(function () {                              // failsafe: never leave the page locked
-          document.documentElement.classList.remove('intro-playing', 'intro-hold');
-        }, 4500);
-      } catch (e) {}
     })();
   </script>
 </head>
@@ -207,6 +194,127 @@
 
   <!-- Main Page Content -->
   <main id="main-content">
+    <!-- ==============================================
+         HOME STORY (landing page only): portrait reveal, message card, case study, numbers, selected work.
+         Shown only on the home address; every other page hides it.
+         ============================================== -->
+    <div class="hx-root" id="hx-root">
+      <div class="hx-bar" id="hx-bar">
+        <a href="/" class="hx-logo" aria-label="Fady Azmy home"><span>Fady</span><span>Azmy</span></a>
+        <div class="hx-center" aria-hidden="true">
+          <div class="hx-num">45M+</div>
+          <div class="hx-sub"><span class="hx-sub-a">Views Generated</span><span class="hx-sub-b">Message from Fady</span></div>
+        </div>
+        <div class="hx-actions">
+          <button type="button" class="hx-icon-btn hx-theme" aria-label="Switch between light and dark mode">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          </button>
+          <a href="/contact" class="hx-cta"><span class="hx-roll"><span>Connect</span><span aria-hidden="true">Connect</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></a>
+          <button type="button" class="hx-icon-btn hx-burger" id="hx-burger" aria-label="Open menu" aria-expanded="false" aria-controls="hx-menu"><i></i><i></i></button>
+        </div>
+      </div>
+
+      <nav class="hx-menu" id="hx-menu" aria-label="Site menu" aria-hidden="true">
+        <ol class="hx-menu-list">
+          <li><a href="/"><small>01</small><span class="hx-roll"><span>Home</span><span aria-hidden="true">Home</span></span></a></li>
+          <li><a href="/about"><small>02</small><span class="hx-roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+          <li><a href="/skills"><small>03</small><span class="hx-roll"><span>Skills</span><span aria-hidden="true">Skills</span></span></a></li>
+          <li><a href="/experience"><small>04</small><span class="hx-roll"><span>Experience</span><span aria-hidden="true">Experience</span></span></a></li>
+          <li><a href="/results"><small>05</small><span class="hx-roll"><span>Results</span><span aria-hidden="true">Results</span></span></a></li>
+          <li><a href="/work#reels"><small>06</small><span class="hx-roll"><span>Reels</span><span aria-hidden="true">Reels</span></span></a></li>
+          <li><a href="/work#ads"><small>07</small><span class="hx-roll"><span>Ads Design</span><span aria-hidden="true">Ads Design</span></span></a></li>
+          <li><a href="/contact"><small>08</small><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+        </ol>
+        <p class="hx-menu-foot"><span>Social Media Manager</span><span>Cairo, Egypt</span></p>
+      </nav>
+
+      <section class="hx-stage" id="hx-stage" aria-label="Fady Azmy, Social Media Manager">
+        <div class="hx-pin">
+          <div class="hx-marq" aria-hidden="true">
+            <div class="hx-row hx-row-a"><span>45M+ Views · Social Media Manager · 45M+ Views · Social Media Manager · </span><span>45M+ Views · Social Media Manager · 45M+ Views · Social Media Manager · </span></div>
+            <div class="hx-row hx-row-b"><span>Performance Marketing · Content Creator · Media Buyer · </span><span>Performance Marketing · Content Creator · Media Buyer · </span></div>
+          </div>
+
+          <div class="hx-photo" id="hx-photo">
+            <div class="hx-cardbg" aria-hidden="true"></div>
+            <img class="hx-base" id="hx-base" src="/images/hx/fady-cut.webp" data-alt="/images/hx/fady-alt.webp" alt="Fady Azmy, Social Media Manager" width="838" height="931" fetchpriority="high">
+          </div>
+          <canvas class="hx-reveal" id="hx-reveal" aria-hidden="true"></canvas>
+          <div class="hx-photo hx-face" id="hx-face" aria-hidden="true">
+            <svg class="hx-halo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="hxHaloG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset=".8" stop-color="#5ef3bd" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+              <ellipse cx="50" cy="50" rx="48" ry="48" fill="none" stroke="url(#hxHaloG)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>
+              <path d="M10 62 C 14 84 34 97 50 97" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+              <path d="M22 14 C 34 5 60 3 76 12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div class="hx-lens" id="hx-lens" aria-hidden="true"><i class="hx-lens-shine"></i></div>
+          </div>
+
+          <svg class="hx-sig" id="hx-sig" viewBox="0 0 300 150" aria-hidden="true"><path d="M96 22C80 12 60 18 50 30C40 48 36 84 32 120M32 62C54 56 72 52 86 56C98 58 100 72 94 82C88 94 76 94 80 82C84 70 100 66 112 78C118 86 116 98 124 98C134 96 142 80 148 74C142 90 136 100 148 98C162 96 170 52 184 22C186 60 178 92 194 94C206 94 210 74 212 72C214 88 216 102 226 102C238 102 246 80 252 60C250 100 240 128 222 130C208 132 206 116 226 110M10 138C90 122 180 130 292 98"/></svg>
+
+          <a href="/work#reels" class="hx-next" id="hx-next">
+            <span class="hx-next-k">Top Reel</span>
+            <span class="hx-next-img"><img src="/images/manager-message-thumbnail.webp" alt="" width="60" height="80" loading="lazy"></span>
+            <span class="hx-next-v">16M+</span>
+            <span class="hx-next-t">A Message to My Manager</span>
+          </a>
+          <div class="hx-hint" id="hx-hint"><span class="hx-hint-dot"></span><span>Move over the photo</span></div>
+          <div class="hx-scroll" aria-hidden="true">Scroll</div>
+        </div>
+      </section>
+
+      <section class="hx-feature" id="hx-feature" aria-label="Case study: A Message to My Manager">
+        <div class="hx-pin">
+          <svg class="hx-chart" id="hx-chart" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hxFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00e599" stop-opacity=".55"/><stop offset="1" stop-color="#00e599" stop-opacity="0"/></linearGradient>
+              <filter id="hxGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <path class="hx-chart-fill" d="M0 420 L0 392 C60 388 90 380 130 372 C180 362 200 380 250 352 C300 324 320 340 370 300 C420 262 450 290 500 236 C550 182 580 214 630 160 C680 108 720 140 770 92 C820 46 870 70 920 30 C950 8 980 12 1000 4 L1000 420 Z"/>
+            <path class="hx-chart-line" d="M0 392 C60 388 90 380 130 372 C180 362 200 380 250 352 C300 324 320 340 370 300 C420 262 450 290 500 236 C550 182 580 214 630 160 C680 108 720 140 770 92 C820 46 870 70 920 30 C950 8 980 12 1000 4"/>
+            <circle class="hx-chart-dot" cx="1000" cy="4" r="7"/>
+          </svg>
+          <div class="hx-feat-head">
+            <p class="hx-eyebrow">Case Study 01 · Video Content</p>
+            <h2 class="hx-stack"><span class="hx-stack-l">A Message to</span><span class="hx-stack-l">My Manager</span></h2>
+          </div>
+          <dl class="hx-stats">
+            <div><dt>Cumulative Views</dt><dd data-roll="45M+">45M+</dd></div>
+            <div><dt>Top Reel Views</dt><dd data-roll="16M+">16M+</dd></div>
+            <div><dt>Sales · Vea Ilcazar</dt><dd data-roll="114M+ EGP">114M+ EGP</dd></div>
+            <div><dt>El Qady Auto · 7 Days</dt><dd data-roll="500K+">500K+</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="hx-numbers" id="hx-numbers" aria-label="Top reel">
+        <div class="hx-num-sticky">
+        <div class="hx-big" aria-hidden="true">16M+</div>
+        <a class="hx-phone" id="hx-phone" href="/work#reels" aria-label="A Message to My Manager, 16M+ views across platforms">
+          <img src="/images/manager-message-thumbnail.webp" alt="" loading="lazy" width="270" height="480">
+        </a>
+        <div class="hx-num-cap"><span>Reel · Short-Form Video</span><strong>A Message to My Manager</strong><span>16M+ Views across platforms</span></div>
+        </div>
+      </section>
+
+      <section class="hx-works" id="hx-works" aria-label="Selected work">
+        <div class="hx-pin">
+          <div class="hx-works-head">
+            <p class="hx-eyebrow">Selected Work</p>
+            <h2 class="hx-works-title">Reels that<br>moved numbers</h2>
+            <a href="/work#reels" class="hx-link"><span class="hx-roll"><span>View all reels</span><span aria-hidden="true">View all reels</span></span></a>
+          </div>
+          <div class="hx-track" id="hx-track"></div>
+          <div class="hx-progress" aria-hidden="true"><i id="hx-progress"></i></div>
+        </div>
+      </section>
+
+      <section class="hx-ads" aria-label="Static ads design">
+        <div class="hx-ads-head"><p class="hx-eyebrow">Static Ads Design</p><a href="/work#ads" class="hx-link"><span class="hx-roll"><span>See the designs</span><span aria-hidden="true">See the designs</span></span></a></div>
+        <div class="hx-ads-strip" aria-hidden="true"><div class="hx-ads-run" id="hx-ads-run"></div></div>
+      </section>
+    </div>
+
     
     <!-- ==============================================
          HERO SECTION
@@ -1335,5 +1443,7 @@
   <script src="/js/vendor/lenis.min.js"></script>
   <script src="/js/script.js"></script>
   <script src="/js/motion.js"></script>
+  <script src="/js/hx.js"></script>
+  <script src="/js/buddy.js"></script>
 </body>
 </html>
