@@ -194,8 +194,7 @@
   <!-- Main Page Content -->
   <main id="main-content">
     <!-- ==============================================
-         HOME STORY (landing page only): portrait reveal, message card, case study, numbers, selected work.
-         Shown only on the home address; every other page hides it.
+         TOP BAR + MENU (every page) and HOME STORY (home only): portrait reveal, message card, case study, numbers, selected work.
          ============================================== -->
     <div class="hx-root" id="hx-root">
       <div class="hx-bar" id="hx-bar">
@@ -224,7 +223,9 @@
           <li><a href="/work#ads"><small>07</small><span class="hx-roll"><span>Ads Design</span><span aria-hidden="true">Ads Design</span></span></a></li>
           <li><a href="/contact"><small>08</small><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
         </ol>
-        <p class="hx-menu-foot"><span>Social Media Manager</span><span>Cairo, Egypt</span></p>
+        <div class="hx-menu-foot"><span>Social Media Manager</span><span>Cairo, Egypt</span>
+          <button type="button" class="hx-menu-theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>Light / Dark</button>
+        </div>
       </nav>
 
       <section class="hx-stage" id="hx-stage" aria-label="Fady Azmy, Social Media Manager">
@@ -246,7 +247,6 @@
               <path d="M10 62 C 14 84 34 97 50 97" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
               <path d="M22 14 C 34 5 60 3 76 12" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
             </svg>
-            <div class="hx-lens" id="hx-lens" aria-hidden="true"><i class="hx-lens-shine"></i></div>
           </div>
 
           <svg class="hx-sig" id="hx-sig" viewBox="0 0 300 150" aria-hidden="true"><path d="M96 22C80 12 60 18 50 30C40 48 36 84 32 120M32 62C54 56 72 52 86 56C98 58 100 72 94 82C88 94 76 94 80 82C84 70 100 66 112 78C118 86 116 98 124 98C134 96 142 80 148 74C142 90 136 100 148 98C162 96 170 52 184 22C186 60 178 92 194 94C206 94 210 74 212 72C214 88 216 102 226 102C238 102 246 80 252 60C250 100 240 128 222 130C208 132 206 116 226 110M10 138C90 122 180 130 292 98"/></svg>
@@ -361,11 +361,6 @@
           </div>
 
           <div class="hero-content">
-            <!-- Status / Direction Badge -->
-            <div class="badge-pill hero-badge" data-reveal>
-              <span class="status-dot"></span>
-              <span>Performance Marketing &amp; E-commerce Operations</span>
-            </div>
 
             <!-- Main Headline -->
             <h1 class="hero-title" data-reveal>

@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOME STORY + 3D CONTOUR BACKGROUND
    - Contour background: WebGL terrain lines seen in perspective, drifting with scroll (every page)
-   - Home: frosted lens moving over the face, cursor reveal mask, message card with signature,
+   - Home: glass ring around the head, cursor reveal mask (only while the visitor moves the cursor or a finger), message card with signature,
      pixel wipes, case study with rolling numbers, top-reel phone pass, 3D horizontal work gallery.
    Respects prefers-reduced-motion (static layout, no pinning, one still frame of the background).
    ========================================================================== */
@@ -76,7 +76,8 @@
       if (onHome() && hxRoot) { var r = hxRoot.getBoundingClientRect(); stage = clamp(r.bottom / window.innerHeight, 0, 1); }
       var D = dark ? 1 : stage;
       back.style.opacity = dark ? 0 : stage;
-      if (hxRoot) hxRoot.classList.toggle('is-light-zone', !dark && onHome() && stage < .35);
+      if (hxRoot && !onHome()) hxRoot.classList.remove('is-message');
+      if (hxRoot) hxRoot.classList.toggle('is-light-zone', !dark && (!onHome() || stage < .35));
       gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, RM ? 0 : (now - t0) / 1000);
       gl.uniform1f(U.S, s); gl.uniform1f(U.D, D); gl.uniform1f(U.V, RM ? 0 : vel); gl.uniform2f(U.M, mx, my);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -99,8 +100,23 @@
     menu.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (window.__lenis) { open ? window.__lenis.stop() : window.__lenis.start(); }
   }
-  burger.addEventListener('click', function () { setMenu(!hxRoot.classList.contains('menu-open')); });
+  function markCurrent() {
+    var path = location.pathname.replace(/\/$/, '') || '/', hash = location.hash, fileMode = location.protocol === 'file:';
+    var view = root.getAttribute('data-view') || (onHome() ? 'home' : '');
+    var map = { home: '/', about: '/about', skills: '/skills', experience: '/experience', projects: '/results', contact: '/contact' };
+    [].slice.call(menu.querySelectorAll('a')).forEach(function (a) {
+      var href = a.getAttribute('href'), cur;
+      if (view === 'work') cur = href === (/#ads/.test(hash) ? '/work#ads' : '/work#reels');
+      else cur = href === (map[view] || (fileMode ? '' : path));
+      a.classList.toggle('is-current', !!cur);
+      if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  burger.addEventListener('click', function () { markCurrent(); setMenu(!hxRoot.classList.contains('menu-open')); });
+  var menuTheme = menu.querySelector('.hx-menu-theme');
+  if (menuTheme) menuTheme.addEventListener('click', function () { var t = document.getElementById('theme-toggle'); if (t) t.click(); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  window.addEventListener('popstate', function () { if (hxRoot.classList.contains('menu-open')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hxRoot.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
 
   /* ------------------------------------------------------------------ work gallery + ads strip (from the site's own data) */
@@ -124,9 +140,9 @@
     adsRun.innerHTML = html + html;
   } else if (adsRun) { adsRun.closest('.hx-ads').style.display = 'none'; }
 
-  /* ------------------------------------------------------------------ portrait: lens, halo, reveal mask */
+  /* ------------------------------------------------------------------ portrait: halo, reveal mask */
   var stage = document.getElementById('hx-stage'), pin = stage.querySelector('.hx-pin');
-  var photo = document.getElementById('hx-photo'), lens = document.getElementById('hx-lens'), halo = document.querySelector('#hx-face .hx-halo');
+  var photo = document.getElementById('hx-photo'), halo = document.querySelector('#hx-face .hx-halo');
   var cv = document.getElementById('hx-reveal'), ctx = cv.getContext('2d');
   var mk = document.createElement('canvas'), mx = mk.getContext('2d');
   var fog = document.createElement('canvas'), fx = fog.getContext('2d');
@@ -150,7 +166,6 @@
 
   var N = 16, seeds = []; for (var i = 0; i < N; i++) seeds.push({ a: Math.random() * 6.283, s: .5 + Math.random() * 1.5 });
   var P = { x: -1, y: -1, tx: -1, ty: -1, vx: 0, vy: 0, lastMove: -1e9, has: false };
-  var auto = { on: true, until: performance.now() + (TOUCH ? 1e12 : 2600) };   // intro sweep (desktop) / constant wander (touch)
   function blob(cx, cy, R, t) {
     var pts = [];
     for (var i = 0; i < N; i++) {
@@ -171,48 +186,30 @@
     if (!p) return;
     P.tx = (p.clientX - r.left) * DPR; P.ty = (p.clientY - r.top) * DPR; P.lastMove = performance.now(); P.has = true;
     if (P.x < 0) { P.x = P.tx; P.y = P.ty; }
-    auto.on = false; auto.until = 0;
   }
   pin.addEventListener('pointermove', pointer, { passive: true });
   pin.addEventListener('touchstart', pointer, { passive: true });
   pin.addEventListener('touchmove', pointer, { passive: true });
 
-  var revealOn = true, lensX = 0, lensY = 0, t0 = performance.now(), hintGone = false;
+  var revealOn = true, t0 = performance.now(), hintGone = false, haloSpin = 0, lastSY = window.pageYOffset;
   var hint = document.getElementById('hx-hint');
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || !onHome()) return;
     if (!W || !H || W !== Math.round(pin.clientWidth * DPR)) { size(); if (!W || !H) return; }
     var t = (now - t0) / 1000, F = face();
-    /* frosted lens: always drifting and breathing over the eyes; pulled gently toward the cursor */
-    var pull = 0, pdx = 0, pdy = 0;
-    if (P.has && now - P.lastMove < 2500) {
-      pdx = (P.tx - F.x) / DPR; pdy = (P.ty - F.y) / DPR; var dist = Math.hypot(pdx, pdy);
-      pull = clamp(1 - dist / 420, 0, 1) * .16;
-    }
-    var wx = Math.sin(t * .9) * F.w / DPR * .045 + Math.sin(t * 2.3) * F.w / DPR * .012;
-    var wy = Math.sin(t * 1.3 + 1) * F.h / DPR * .014;
-    lensX = lerp(lensX, wx + pdx * pull, .08); lensY = lerp(lensY, wy + pdy * pull * .6, .08);
-    var rot = Math.sin(t * .7) * 3.5, sc = 1 + Math.sin(t * 1.7) * .04;
-    lens.style.transform = 'translate(-50%,-50%) translate(' + lensX.toFixed(1) + 'px,' + lensY.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ',' + (2 - sc).toFixed(3) + ')';
-    var r1 = 44 + Math.sin(t * 1.1) * 8, r2 = 56 + Math.sin(t * 1.6 + 2) * 8, r3 = 52 + Math.sin(t * 1.3 + 4) * 10, r4 = 48 + Math.sin(t * .9 + 1) * 10;
-    lens.style.borderRadius = r1.toFixed(0) + '% ' + (100 - r1).toFixed(0) + '% ' + r2.toFixed(0) + '% ' + (100 - r2).toFixed(0) + '% / ' + r3.toFixed(0) + '% ' + r4.toFixed(0) + '% ' + (100 - r4).toFixed(0) + '% ' + (100 - r3).toFixed(0) + '%';
-    if (halo) halo.style.transform = 'perspective(600px) rotateY(' + (Math.sin(t * .6) * 18).toFixed(2) + 'deg) rotateX(' + (Math.sin(t * .45) * 8).toFixed(2) + 'deg) rotateZ(' + (Math.sin(t * .3) * 4).toFixed(2) + 'deg)';
+    /* the face stays clean; only the thin glass ring around the head moves, and it turns a little more while the page scrolls */
+    var sy = window.pageYOffset; haloSpin += clamp(sy - lastSY, -60, 60) * .12; lastSY = sy;
+    if (halo) halo.style.transform = 'perspective(600px) rotateY(' + (Math.sin(t * .6) * 14).toFixed(2) + 'deg) rotateX(' + (Math.sin(t * .45) * 6).toFixed(2) + 'deg) rotateZ(' + (Math.sin(t * .3) * 3 + haloSpin).toFixed(2) + 'deg)';
 
     if (!revealOn || !alt.complete || !alt.naturalWidth) return;
-    /* where the mask goes: the visitor's pointer, otherwise an automatic sweep over the face */
-    var idle = !P.has || now - P.lastMove > (TOUCH ? 1600 : 5000);
-    if (auto.on && now < auto.until || (TOUCH && idle)) {
-      P.tx = F.x + Math.sin(t * 1.15) * F.w * .17 + Math.sin(t * 2.9) * F.w * .03;
-      P.ty = F.y + Math.sin(t * 1.7 + .8) * F.h * .10;
-      if (P.x < 0) { P.x = P.tx; P.y = P.ty; }
-    } else if (auto.on) { auto.on = false; }
+    /* the reveal only follows a real cursor or finger: nothing covers the face on its own */
+    var live = P.has && now - P.lastMove < (TOUCH ? 700 : 5000);
     var px0 = P.x, py0 = P.y;
     P.vx += (P.tx - P.x) * .16; P.vy += (P.ty - P.y) * .16; P.vx *= .68; P.vy *= .68; P.x += P.vx; P.y += P.vy;
-    mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = 'rgba(0,0,0,' + (idle && !auto.on && !TOUCH ? .09 : .055) + ')'; mx.fillRect(0, 0, W, H);
+    mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = 'rgba(0,0,0,' + (live ? .055 : .09) + ')'; mx.fillRect(0, 0, W, H);
     mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#fff';
-    var active = (auto.on && now < auto.until) || !idle || TOUCH;
-    if (active && P.x >= 0) {
+    if (live && P.x >= 0) {
       var sp = clamp(Math.hypot(P.vx, P.vy) / (18 * DPR), 0, 1);
       var R = (TOUCH ? .055 : .068 + sp * .05) * Math.min(W * (TOUCH ? 1.4 : 1), H * 1.1);
       var steps = Math.max(1, Math.ceil(Math.hypot(P.x - px0, P.y - py0) / (R * .45)));
@@ -224,7 +221,7 @@
     var ox = (F.r.left - F.s.left) * DPR, oy = (F.r.top - F.s.top) * DPR;
     ctx.drawImage(alt, ox, oy, F.w, F.h);
     ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(mk, 0, 0);
-    if (!hintGone && P.has && !auto.on && hint) { hintGone = true; hint.style.transition = 'opacity .6s'; hint.style.opacity = '0'; }
+    if (!hintGone && P.has && hint) { hintGone = true; hint.style.transition = 'opacity .6s'; hint.style.opacity = '0'; }
   }
   if (!RM) requestAnimationFrame(frame);
   else { revealOn = false; }

@@ -67,7 +67,8 @@
   }
   function next() {
     var q = queue.shift() || null;
-    cur = q ? q.t : null; curP = q ? q.p : 0; curB = q ? q.b : null; typed = 0; txt.textContent = '';
+    cur = q ? q.t : null; curP = q ? q.p : 0; curB = q ? q.b : null;
+    bub.classList.toggle('is-funny', !!q && q.b === 'funny'); typed = 0; txt.textContent = '';
     if (cur) { bub.classList.add('is-on'); if (RM) { txt.textContent = cur; typed = cur.length; holdUntil = performance.now() + Math.max(2600, cur.length * 55); } }
     else { bub.classList.remove('is-on'); }
   }
@@ -138,15 +139,50 @@
     return list;
   }
 
+  /* ------------------------------------------------------------------ sounds (made on the fly, only after the visitor touches him) */
+  var AC = null, muted = false;
+  function audio() {
+    if (muted) return null;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
+    return AC;
+  }
+  function tone(type, f0, f1, dur, vol, delay) {
+    var a = audio(); if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
+  }
+  var SND = {
+    pop: function () { tone('sine', 520, 980, .12, .14); },
+    boing: function () { tone('triangle', 180, 620, .22, .16); tone('triangle', 620, 240, .26, .12, .2); tone('sine', 900, 1400, .08, .08, .48); },
+    whoosh: function () { tone('sine', 900, 260, .22, .06); },
+    oops: function () { tone('square', 660, 440, .1, .05); tone('square', 440, 300, .14, .05, .12); }
+  };
+  var touched = false;                     // reactions only make a sound once the visitor has interacted with him
+
+  /* one tap: a tip. Two quick taps: a funny reaction */
+  var FUNNY = ["Oops! Double tap? I'm not an Instagram post!", "Hey! Two taps means you like me, right?", "Hahaha stop it, that tickles!", "Oops! Easy, I bruise easily.", "Did you just double tap my face? Bold move."];
+  var tapTimer = 0, lastTap = 0;
   el.addEventListener('click', function () {
-    spinV += 22;
-    say(pick(POKE), 2, 'poke');
+    touched = true;
+    var now = performance.now();
+    if (now - lastTap < 380) {
+      clearTimeout(tapTimer); lastTap = 0;
+      spinV += 40; sclV += 1.4;
+      SND.boing();
+      bub.classList.add('is-funny'); say(pick(FUNNY), 4, 'funny');
+      return;
+    }
+    lastTap = now;
+    SND.pop(); sclV -= .5;
+    tapTimer = setTimeout(function () { spinV += 18; bub.classList.remove('is-funny'); say(pick(POKE), 2, 'poke'); }, 380);
   });
 
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    R = mob() ? 38 : 60;
+    R = mob() ? 30 : 44;
     el.style.setProperty('--fb-size', (R * 2) + 'px');
     var b = beat();
     var visible = b !== 'hide';
@@ -169,6 +205,7 @@
       fastFrames = speed > (TOUCH ? 2.2 : 2.5) ? fastFrames + dt : 0;
       if (fastFrames > 200 && now - lastFastSay > 7000) {
         lastFastSay = now; fastFrames = 0; spinV += 34; sclV -= .9;
+        if (touched) SND.whoosh();
         say(pick(FAST), 3, 'fast');
       }
     }
@@ -192,7 +229,7 @@
         dodge.x = (target.x > (hit.left + hit.right) / 2 ? 1 : -1) * R * .6;
         dodge.y = up * (Math.min(hit.height / 2, 220) + R * .8);
         dodgeUntil = now + 900;
-        if (now - lastDodgeSay > 6500) { lastDodgeSay = now; spinV += (dodge.x > 0 ? 1 : -1) * 18; sclV -= .6; say(pick(DODGE), 3, 'dodge'); }
+        if (now - lastDodgeSay > 6500) { lastDodgeSay = now; spinV += (dodge.x > 0 ? 1 : -1) * 18; sclV -= .6; if (touched) SND.oops(); say(pick(DODGE), 3, 'dodge'); }
       } else if (now > dodgeUntil) { dodge.x *= .92; dodge.y *= .92; }
       /* the cursor coming close: lean away a little */
       var mdx = target.x + dodge.x - mouse.x, mdy = target.y + dodge.y - mouse.y, md = Math.hypot(mdx, mdy);
