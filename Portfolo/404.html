@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found | Fady Azmy</title>
+  
+  <!-- SEO Metadata -->
+  <meta name="description" content="Fady Azmy, Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ads have generated 45M+ views and 114M+ EGP in real estate sales.">
+  <meta name="keywords" content="Fady Azmy, Social Media Manager, Social Media Manager Cairo, Real Estate Marketing, Meta Ads, Performance Marketing, Short-Form Video, Content Creator, Egypt">
+  <meta name="author" content="Fady Azmy">
+  <meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0a0d14">
+<meta property="og:url" content="https://fadyazmy.com/">
+<meta property="og:site_name" content="Fady Azmy">
+<meta property="og:image" content="https://fadyazmy.com/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fady Azmy, Social Media Manager in Cairo, Egypt">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fady Azmy | Social Media Manager in Cairo, Egypt">
+<meta name="twitter:description" content="Fady Azmy, Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ads have generated 45M+ views and 114M+ EGP in real estate sales.">
+<meta name="twitter:image" content="https://fadyazmy.com/images/og-image.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fady Azmy | Social Media Manager in Cairo, Egypt">
+  <meta property="og:description" content="Fady Azmy, Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ads have generated 45M+ views and 114M+ EGP in real estate sales.">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Anton&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <!-- Apply the saved theme before first paint, so the intro splash and page never flash the wrong colours -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('fa_portfolio_theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/hx.css">
+
+  <!-- Pages: every menu button opens its own address but swaps the page inside this same tab. Set before first paint. -->
+  <script>
+    (function () {
+      var PAGES = { '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work': 'work', '/contact': 'contact' };
+      var PATHS = { about: '/about', skills: '/skills', experience: '/experience', projects: '/results', work: '/work', contact: '/contact' };
+      var LEGACY = { work: 'work', reels: 'work', ads: 'work', about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', results: 'projects', contact: 'contact', credentials: 'contact' };
+      var INNER = { reels: 1, ads: 1, credentials: 1 };            // section ids that live inside a page
+      var fileMode = window.location.protocol === 'file:';          // opened from disk: fall back to #hash routing
+      var META = {"home": {"path": "/", "title": "Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy, Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ads have generated 45M+ views and 114M+ EGP in real estate sales.", "canonical": "https://fadyazmy.com/"}, "about": {"path": "/about", "title": "About Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy started as a content creator in 2024 and has generated 45M+ views since. Today he is a Social Media Manager in Cairo, Egypt.", "canonical": "https://fadyazmy.com/about"}, "skills": {"path": "/skills", "title": "Skills | Fady Azmy, Social Media Manager", "desc": "Fady Azmy's skills: funnel-driven content, short-form video, CapCut, Premiere Pro, AI creative tools, paid social strategy and creative testing.", "canonical": "https://fadyazmy.com/skills"}, "experience": {"path": "/experience", "title": "Experience | Fady Azmy, Social Media Manager", "desc": "Fady Azmy's work since 2024: Social Media Manager at Golden Way Real Estate, media buyer for Orin, and content creator at two Cairo agencies.", "canonical": "https://fadyazmy.com/experience"}, "projects": {"path": "/results", "title": "Results | Fady Azmy, Social Media Manager", "desc": "Results by Fady Azmy: 35M+ views for Golden Way Real Estate, a 16M+ view reel, 1.5M+ views for Afandina Cars Showroom and more.", "canonical": "https://fadyazmy.com/results"}, "work": {"path": "/work", "title": "Reels & Static Ads | Fady Azmy, Social Media Manager", "desc": "Short-form reels and real estate static ad designs by Fady Azmy, Social Media Manager in Cairo, created for performance campaigns.", "canonical": "https://fadyazmy.com/work"}, "contact": {"path": "/contact", "title": "Contact Fady Azmy | Social Media Manager", "desc": "Contact Fady Azmy in Cairo, Egypt by email, phone, LinkedIn or Instagram, or send a direct message.", "canonical": "https://fadyazmy.com/contact"}};
+      function norm(p) { p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); if (p.length > 1) p = p.replace(/\/+$/, ''); return p || '/'; }
+      function match(p) { p = norm(p); if (p === '/') return { view: null }; return PAGES[p] ? { view: PAGES[p] } : null; }
+      function viewFromLocation() {
+        var h = window.location.hash.slice(1);
+        if (!fileMode) { var m = match(window.location.pathname); if (m && m.view) return m.view; if (m) return LEGACY[h] || null; }
+        return LEGACY[h] || null;                                   // also keeps old shared links like /#about working
+      }
+      function hashId() { var h = window.location.hash.slice(1); return INNER[h] ? h : ''; }
+      function urlFor(view, anchor) {
+        if (fileMode) return view ? '#' + (anchor || view) : window.location.pathname + window.location.search;
+        return view ? PATHS[view] + (anchor ? '#' + anchor : '') : '/';
+      }
+      window.FA_ROUTE = { fileMode: fileMode, meta: META, match: match, viewFromLocation: viewFromLocation, hashId: hashId, urlFor: urlFor, legacy: LEGACY };
+      var v = viewFromLocation();
+      if (v) document.documentElement.setAttribute('data-view', v);
+      if (!fileMode && v && norm(window.location.pathname) === '/') {   // /#about  ->  /about (the address bar shows the real page)
+        try { var a = hashId(); window.history.replaceState(null, '', urlFor(v, a)); } catch (e) {}
+      }
+    })();
+  </script>
+
+  <!-- Landing gate: only the hero is visible on the home address; every other address shows its own page. -->
+  <script>
+    (function () {
+      document.documentElement.setAttribute('data-view', 'notfound');   // 404: no landing gate, only the message
+    })();
+  </script>
+</head>
+<body>
+  <!-- Accessible Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Navigation Bar -->
+  <header class="site-header" id="header">
+    <div class="nav-container">
+      <a href="/" class="brand-logo" aria-label="Fady Azmy Portfolio Home">
+        <div class="logo-avatar-frame">
+          <img src="/images/fady-azmy-social-media-manager.webp" alt="Fady Azmy" class="logo-avatar-img">
+        </div>
+        <div class="logo-text">
+          <span class="logo-name">Fady Azmy</span>
+          <span class="logo-role">Social Media Manager</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="/" class="nav-link active">Home</a></li>
+          <li><a href="/about" class="nav-link">About</a></li>
+          <li><a href="/skills" class="nav-link">Skills</a></li>
+          <li><a href="/experience" class="nav-link">Experience</a></li>
+          <li><a href="/results" class="nav-link">Results</a></li>
+          <li><a href="/work#reels" class="nav-link">Reels</a></li>
+          <li><a href="/work#ads" class="nav-link">Ads Design</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Actions: Theme Toggle & Mobile Menu Button -->
+      <div class="nav-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="theme-toggle-btn" type="button" aria-label="Switch between light and dark mode" title="Toggle theme">
+          <span class="theme-icon sun-icon" aria-hidden="true">
+            <!-- Sun SVG -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="theme-icon moon-icon" aria-hidden="true">
+            <!-- Moon SVG -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </button>
+
+        <!-- CTA Header Button (Desktop) -->
+        <a href="/contact" class="btn btn-outline btn-sm header-cta">Connect</a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button id="mobile-menu-toggle" class="mobile-toggle-btn" type="button" aria-label="Toggle mobile menu" aria-expanded="false" aria-controls="mobile-nav">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="mobile-nav-drawer" aria-hidden="true">
+      <div class="mobile-nav-inner">
+        <ul class="mobile-nav-links">
+          <li><a href="/" class="mobile-nav-link">Home</a></li>
+          <li><a href="/about" class="mobile-nav-link">About</a></li>
+          <li><a href="/skills" class="mobile-nav-link">Skills &amp; Expertise</a></li>
+          <li><a href="/experience" class="mobile-nav-link">Experience</a></li>
+          <li><a href="/results" class="mobile-nav-link">Results</a></li>
+          <li><a href="/work#reels" class="mobile-nav-link">Reels</a></li>
+          <li><a href="/work#ads" class="mobile-nav-link">Ads Design</a></li>
+        </ul>
+        <div class="mobile-nav-footer">
+          <a href="/contact" class="btn btn-primary btn-block">Get In Touch</a>
+          <p class="mobile-nav-caption">Based in Cairo, Egypt</p>
+        </div>
+      </div>
+    </div>
+
+
+  <!-- Main Page Content -->
+  <main id="main-content">
+    <!-- ==============================================
+         TOP BAR + MENU (every page) and HOME STORY (home only): portrait reveal, message card, case study, numbers, selected work.
+         ============================================== -->
+    <div class="hx-root" id="hx-root">
+      <div class="hx-bar" id="hx-bar">
+        <a href="/" class="hx-logo" aria-label="Fady Azmy home"><span>Fady</span><span>Azmy</span></a>
+        <div class="hx-center" aria-hidden="true">
+          <div class="hx-num">45M+</div>
+          <div class="hx-sub"><span class="hx-sub-a">Views Generated</span><span class="hx-sub-b">Message from Fady</span></div>
+        </div>
+        <div class="hx-actions">
+          <button type="button" class="hx-icon-btn hx-theme" aria-label="Switch between light and dark mode">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          </button>
+          <a href="/contact" class="hx-cta"><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a>
+          <button type="button" class="hx-icon-btn hx-burger" id="hx-burger" aria-label="Open menu" aria-expanded="false" aria-controls="hx-menu"><i></i><i></i></button>
+        </div>
+      </div>
+
+      <nav class="hx-menu" id="hx-menu" aria-label="Site menu" aria-hidden="true">
+        <ol class="hx-menu-list">
+          <li><a href="/"><small>01</small><span class="hx-roll"><span>Home</span><span aria-hidden="true">Home</span></span></a></li>
+          <li><a href="/about"><small>02</small><span class="hx-roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+          <li><a href="/skills"><small>03</small><span class="hx-roll"><span>Skills</span><span aria-hidden="true">Skills</span></span></a></li>
+          <li><a href="/experience"><small>04</small><span class="hx-roll"><span>Experience</span><span aria-hidden="true">Experience</span></span></a></li>
+          <li><a href="/results"><small>05</small><span class="hx-roll"><span>Results</span><span aria-hidden="true">Results</span></span></a></li>
+          <li><a href="/work#reels"><small>06</small><span class="hx-roll"><span>Reels</span><span aria-hidden="true">Reels</span></span></a></li>
+          <li><a href="/work#ads"><small>07</small><span class="hx-roll"><span>Ads Design</span><span aria-hidden="true">Ads Design</span></span></a></li>
+          <li><a href="/contact"><small>08</small><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+        </ol>
+        <div class="hx-menu-foot"><span>Social Media Manager</span><span>Cairo, Egypt</span>
+          <button type="button" class="hx-menu-theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>Light / Dark</button>
+        </div>
+      </nav>
+
+    </div>
+
+    
+    <!-- ==============================================
+         EDUCATION, TRAINING & LANGUAGES
+         ============================================== -->
+
+    <section class="section notfound-section" id="notfound">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-eyebrow">Error 404</span>
+          <h1 class="section-title">Page not found</h1>
+          <p class="section-subtitle">This page doesn't exist or has moved.</p>
+          <div class="section-rule"></div>
+        </div>
+        <div class="notfound-actions">
+          <a href="/" class="btn btn-primary">Back to Home</a>
+          <a href="/work" class="btn btn-secondary">View My Work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==============================================
+       SITE FOOTER
+       ============================================== -->
+  <footer class="site-footer">
+    <div class="container footer-container">
+      
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="/" class="brand-logo footer-logo">
+            <div class="logo-avatar-frame">
+              <img src="/images/fady-azmy-social-media-manager.webp" alt="Fady Azmy" class="logo-avatar-img">
+            </div>
+            <div class="logo-text">
+              <span class="logo-name">Fady Azmy</span>
+              <span class="logo-role">Social Media Manager</span>
+            </div>
+          </a>
+          <p class="footer-tagline">
+            Social Media Manager in Cairo: content strategy, short-form video and paid social built to drive real results.
+          </p>
+        </div>
+
+        <div class="footer-nav">
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links-list">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/skills">Skills</a></li>
+            <li><a href="/experience">Experience</a></li>
+            <li><a href="/results">Results</a></li>
+            <li><a href="/work#reels">Reels</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-direct">
+          <h4 class="footer-heading">Direct Reach</h4>
+          <p class="footer-contact-item">
+            <strong>Email:</strong> <a href="mailto:fadyazmy012@gmail.com">fadyazmy012@gmail.com</a>
+          </p>
+          <p class="footer-contact-item">
+            <strong>Phone:</strong> <a href="tel:+201274337749">+20 127 433 7749</a>
+          </p>
+          <p class="footer-contact-item">
+            <strong>Location:</strong> Cairo, Egypt
+          </p>
+          <div class="footer-social-links">
+            <a href="https://www.linkedin.com/in/fadiazmy/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Fady Azmy on LinkedIn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+              <span>LinkedIn</span>
+            </a>
+            <a href="https://www.instagram.com/fadiiazmy/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Fady Azmy on Instagram">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+              <span>Instagram</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <p class="copyright-text">
+          &copy; 2026 Fady Azmy. All rights reserved.
+        </p>
+
+        <!-- Back to Top Button -->
+        <a href="#hero" class="back-to-top" aria-label="Back to top of page">
+          <span>Back to Top</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container for Copies -->
+  <div id="toast-notification" class="toast-notification" role="alert" aria-live="assertive" aria-hidden="true">
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="/js/vendor/gsap.min.js"></script>
+  <script src="/js/vendor/ScrollTrigger.min.js"></script>
+  <script src="/js/vendor/lenis.min.js"></script>
+  <script src="/js/script.js"></script>
+  <script src="/js/motion.js"></script>
+  <script src="/js/hx.js"></script>
+  <script src="/js/buddy.js"></script>
+</body>
+</html>
