@@ -4883,3 +4883,7 @@ html.lenis { scroll-behavior: auto !important; }
   position: absolute; top: -48px; left: -48px; z-index: -1;
   width: calc(100% + 96px); height: calc(100% + 96px); pointer-events: none;
 }
+
+/* Each page is its own file now: fade smoothly between pages in browsers that support it */
+@view-transition { navigation: auto; }
+#reels, #ads { scroll-margin-top: 80px; }

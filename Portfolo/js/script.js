@@ -760,14 +760,17 @@ document.addEventListener('DOMContentLoaded', () => {
       if (a.classList.contains('back-to-top') && current()) {          // inside a page: just scroll up
         e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return;
       }
-      if (href === '#hero') { if (current()) { e.preventDefault(); showHome(true); } return; }
+      if (href === '#hero') { if (current()) { e.preventDefault(); window.location.href = '/'; } return; }
       if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;    // anything that is not a page of this site
       const parts = href.split('#');
       const route = R.match(parts[0] || '/');
       if (!route) return;
+      // Each page is its own file with only its own content (better for Google and AI search),
+      // so a link to another page is a normal page load. Only links within the same page are handled here.
+      if ((route.view || null) !== (current() || null)) return;
       e.preventDefault();
       const anchor = a.hasAttribute('data-own-scroll') ? '' : (parts[1] || '');
-      if (route.view === null) { if (current()) showHome(true); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (route.view === null) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
       if (current() === route.view) {
         if (anchor) { scrollToId(anchor); try { history.replaceState({ view: route.view }, '', R.urlFor(route.view, anchor)); } catch (_) {} }
         else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -914,9 +917,11 @@ document.addEventListener('DOMContentLoaded', () => {
         '</div>';
     }
 
+    // The cards are already written into the page by tools/build_pages.py (so crawlers can read them).
+    // Only build them here when the page does not have them yet, e.g. an older copy of the HTML.
     const videoFragment = document.createDocumentFragment();
     const featuredIndex = Math.max(0, portfolioVideos.findIndex(v => v && v.featured));
-    portfolioVideos.forEach((video, i) => {
+    if (!track.querySelector('.reel-card')) portfolioVideos.forEach((video, i) => {
       if (!video || !video.title || !video.instagramUrl) return;
       const card = document.createElement('article');
       const isFeatured = i === featuredIndex;
