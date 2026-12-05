@@ -1,8 +1,10 @@
 /* ==========================================================================
    EXPERIENCE: career timeline in the home-page style
-   - opening sequence every time the page is opened: Since 2024 -> the four roles on a line -> Now -> Let's start
+   - opening sequence every time the page is opened: Since 2024 -> the four roles on a line -> Now -> Let's start,
+     then the big year shrinks into the side panel and the rest of the intro melts into the page
    - sticky side panel: rolling year odometer, role counter, rail that fills as you read
-   - each card flips over when you reach it, then its lines appear one by one as you scroll
+   - each card flips over when you reach it, then its lines appear one by one as you scroll;
+     scrolling back up flips the card back and hides its lines again
    - the role being read is lit; the others step back
    The text of every role stays exactly as written in the page.
    ========================================================================== */
@@ -167,16 +169,19 @@
     return '<li style="--x:' + (p * 100).toFixed(2) + '%" class="' + (k % 2 ? 'up' : 'down') + '" data-p="' + p.toFixed(4) + '"><i></i><span><b>' + r.company + '</b><small>' + r.date.split(/\s+[–-]\s+/)[0] + '</small></span></li>';
   }).join('');
   intro.innerHTML =
+    '<div class="xpi-bg"></div>' +
     '<div class="xpi-inner" aria-hidden="true">' +
       '<p class="xpi-eyebrow"><span>My Experience</span></p>' +
       '<div class="xpi-since"><span>Since</span></div>' +
       '<div class="xpi-year">' + reelCols('xpi-reel') + '</div>' +
       '<div class="xpi-track"><span class="xpi-line"><span class="xpi-line-fill"></span></span><span class="xpi-head"></span><ol>' + dots + '</ol><span class="xpi-now">Now</span></div>' +
       '<div class="xpi-start"><span class="xpi-start-in">Let\'s start</span><span class="xpi-start-ghost">Let\'s start</span></div>' +
-    '</div>' +
-    '<button type="button" class="xpi-skip">Skip intro</button>';
+    '</div>';
   document.body.appendChild(intro);
   var iReels = [].slice.call(intro.querySelectorAll('.xpi-reel'));
+  var iBg = intro.querySelector('.xpi-bg'), iYear = intro.querySelector('.xpi-year');
+  var iRest = [intro.querySelector('.xpi-eyebrow'), intro.querySelector('.xpi-since'), intro.querySelector('.xpi-track'), intro.querySelector('.xpi-start')];
+  var aYear = aside.querySelector('.xp-year'), aRest = [aside.querySelector('.xp-a-top'), aside.querySelector('.xp-a-meta'), aside.querySelector('.xp-rail')];
   var introTl = null;
 
   function lock(on) {
@@ -185,7 +190,8 @@
   }
   function endIntro() {
     if (introTl) { introTl.kill(); introTl = null; }
-    gsap.set(intro, { autoAlpha: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+    gsap.set(intro, { autoAlpha: 0 });
+    gsap.set([aYear].concat(aRest), { autoAlpha: 1, y: 0 });
     lock(false);
   }
   function playIntro(done) {
@@ -194,9 +200,12 @@
     lock(true);
     setReels(iReels, firstYear, false);
     var line = intro.querySelector('.xpi-line-fill'), head = intro.querySelector('.xpi-head'), lis = [].slice.call(intro.querySelectorAll('.xpi-track li'));
-    gsap.set(intro, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+    gsap.set(intro, { autoAlpha: 1, pointerEvents: 'auto' });
+    gsap.set(iBg, { autoAlpha: 1 });
+    gsap.set(iRest, { autoAlpha: 1, y: 0 });
+    gsap.set(iYear, { x: 0, y: 0, scale: 1, transformOrigin: '0 0' });
     gsap.set(lis, { autoAlpha: 0, scale: .4 });
-    var T0 = 1.0, DUR = 1.7;
+    var T0 = 1.0, DUR = 1.7, X = T0 + DUR + 1.05;
     var tl = introTl = gsap.timeline({ onComplete: function () { introTl = null; lock(false); gsap.set(intro, { autoAlpha: 0 }); done(); } });
     tl.fromTo(intro.querySelector('.xpi-eyebrow span'), { yPercent: 110 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, 0)
       .fromTo(intro.querySelector('.xpi-since span'), { yPercent: 110 }, { yPercent: 0, duration: .7, ease: 'power4.out' }, .15)
@@ -212,45 +221,78 @@
       (function (yy) { tl.call(function () { setReels(iReels, yy, true); }, null, timeAt((yy * 12 - first) / span)); })(y);
     }
     tl.fromTo(intro.querySelector('.xpi-start-in'), { yPercent: 110 }, { yPercent: 0, duration: .8, ease: 'power4.out' }, T0 + DUR + .15)
-      .fromTo(intro.querySelector('.xpi-start-ghost'), { yPercent: -110 }, { yPercent: 110, duration: 1, ease: 'power2.inOut' }, T0 + DUR + .2)
-      .to(intro, { clipPath: 'inset(0% 0% 100% 0%)', duration: .85, ease: 'power4.inOut' }, T0 + DUR + 1.15);
+      .fromTo(intro.querySelector('.xpi-start-ghost'), { yPercent: -110 }, { yPercent: 110, duration: 1, ease: 'power2.inOut' }, T0 + DUR + .2);
+
+    /* the intro becomes the page: the big year shrinks and flies into the side panel, everything else melts away */
+    var fly = { dx: 0, dy: 0, s: 1 };
+    tl.call(function () {
+      setReels(iReels, roles[Math.max(0, active)].year, false);
+      var f = iYear.getBoundingClientRect(), t = aYear.getBoundingClientRect();
+      fly.s = t.height / f.height; fly.dx = t.left - f.left; fly.dy = t.top - f.top;
+      gsap.set(intro, { pointerEvents: 'none' });
+      playHeader();
+    }, null, X - .02)
+      .to(iBg, { autoAlpha: 0, duration: 1.1, ease: 'power2.inOut' }, X)
+      .to(iRest, { autoAlpha: 0, y: -26, duration: .55, stagger: .05, ease: 'power2.in' }, X)
+      .to(iYear, { x: function () { return fly.dx; }, y: function () { return fly.dy; }, scale: function () { return fly.s; }, duration: 1.1, ease: 'power3.inOut' }, X + .05)
+      .call(function () { gsap.set(aYear, { autoAlpha: 1 }); gsap.set(iYear, { autoAlpha: 0 }); }, null, X + 1.15)
+      .fromTo(aRest, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, stagger: .09, ease: 'power3.out' }, X + 1.05)
+      .set(iYear, { autoAlpha: 1 }, X + 1.75);
   }
-  intro.querySelector('.xpi-skip').addEventListener('click', function () { if (introTl) introTl.progress(1); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && introTl) introTl.progress(1); });
 
-  /* ------------------------------------------------------------------ cards: flip, then lines one by one */
+  /* ------------------------------------------------------------------ cards: flip, then lines one by one; all of it reverses when scrolling back up */
   var triggers = [];
-  function reveal(c, s, delay) {
-    setTimeout(function () {
-      s.classList.add('is-in');
-      if (s.classList.contains('achievement-callout')) {
-        var cols = s.querySelectorAll('.xp-dg-in');
-        cols.forEach(function (col) { gsap.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (col.children.length - 1) / col.children.length, duration: 1.3, ease: 'power3.out' }); });
-        if (cols.length) setTimeout(function () { plainDigits(s); }, 1400);
-      }
-    }, delay || 0);
+  function past(st) { return st && st.scroll() > st.start; }
+  function show(s) {
+    if (s.classList.contains('is-in')) return;
+    s.classList.add('is-in');
+    if (s.classList.contains('achievement-callout')) {
+      var cols = s.querySelectorAll('.xp-dg-in');
+      cols.forEach(function (col) { gsap.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (col.children.length - 1) / col.children.length, duration: 1.3, ease: 'power3.out' }); });
+      clearTimeout(s.__plain);
+      if (cols.length) s.__plain = setTimeout(function () { if (s.classList.contains('is-in')) plainDigits(s); }, 1400);
+    }
+  }
+  function hide(s) {
+    if (!s.classList.contains('is-in')) return;
+    s.classList.remove('is-in');
+    if (s.classList.contains('achievement-callout')) {
+      clearTimeout(s.__plain);
+      s.querySelectorAll('.xp-dg-in').forEach(function (col) { gsap.killTweensOf(col); });
+      s.querySelectorAll('strong').forEach(function (st) { if (!st.hasAttribute('aria-label')) rollDigits(st); });
+    }
+  }
+  function flipTo(c, front) {
+    if (c.flip) c.flip.kill();
+    c.flipped = false;
+    c.flip = gsap.to(c.card, { rotateY: front ? 0 : 180, y: front ? 0 : 40, duration: front ? 1.15 : .8, ease: 'power3.inOut', onComplete: function () {
+      if (!front) return;
+      c.flipped = true;
+      var k = 0;                                               // lines already scrolled past come in one after another
+      c.steps.forEach(function (s) { if (past(s.__st)) { var d = k++ * 120; setTimeout(function () { if (c.flipped && past(s.__st)) show(s); }, d); } });
+    } });
   }
   function resetCards() {
     triggers.forEach(function (t) { t.kill(); }); triggers = [];
     cards.forEach(function (c) {
+      if (c.flip) c.flip.kill();
       c.tweens.forEach(function (t) { t.kill(); }); c.tweens = [];
-      c.flipped = false; c.pending = [];
+      c.flipped = false;
       gsap.set(c.card, { rotateY: 180, y: 40 });
-      c.steps.forEach(function (s) { s.classList.remove('is-in'); });
+      c.steps.forEach(hide);
     });
   }
   function armCards() {
     cards.forEach(function (c) {
-      triggers.push(ST.create({ trigger: c.it, start: 'top 84%', once: true, onEnter: function () {
-        c.tweens.push(gsap.to(c.card, { rotateY: 0, y: 0, duration: 1.15, ease: 'power3.inOut', onComplete: function () {
-          c.flipped = true;
-          c.pending.forEach(function (s, k) { reveal(c, s, k * 120); }); c.pending = [];
-        } }));
-      } }));
+      triggers.push(ST.create({ trigger: c.it, start: 'top 84%',
+        onEnter: function () { flipTo(c, true); },
+        onLeaveBack: function () { c.steps.forEach(hide); flipTo(c, false); } }));
       c.steps.forEach(function (s) {
-        triggers.push(ST.create({ trigger: s, start: 'top 90%', once: true, onEnter: function () {
-          if (c.flipped) reveal(c, s, 0); else c.pending.push(s);
-        } }));
+        s.__st = ST.create({ trigger: s, start: 'top 90%',
+          onEnter: function () { if (c.flipped) show(s); },
+          onLeaveBack: function () { hide(s); } });
+        triggers.push(s.__st);
       });
       c.tweens.push(gsap.fromTo(c.num, { y: 70 }, { y: -70, ease: 'none', scrollTrigger: { trigger: c.it, start: 'top bottom', end: 'bottom top', scrub: .6 } }));
     });
@@ -267,8 +309,7 @@
     gsap.timeline()
       .fromTo(headEl.querySelector('.section-eyebrow'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out' })
       .fromTo(headEl.querySelectorAll('.xp-w-in'), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1, stagger: .08, ease: 'power4.out' }, .05)
-      .fromTo(headEl.querySelector('.section-rule'), { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power3.inOut' }, .3)
-      .fromTo(aside, { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: .9, ease: 'power3.out' }, .25);
+      .fromTo(headEl.querySelector('.section-rule'), { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power3.inOut' }, .3);
   }
 
   /* ------------------------------------------------------------------ every time the Experience page is opened */
@@ -278,10 +319,12 @@
     showing = true;
     resetCards();
     gsap.set(headEl.querySelectorAll('.xp-w-in'), { yPercent: 115 });
-    gsap.set(aside, { autoAlpha: 0 });
+    gsap.set(headEl.querySelector('.section-eyebrow'), { autoAlpha: 0 });
+    gsap.set(headEl.querySelector('.section-rule'), { scaleX: 0 });
+    gsap.set([aYear].concat(aRest), { autoAlpha: 0 });
     setActive(0, true);
     ST.refresh();
-    playIntro(function () { playHeader(); armCards(); ST.refresh(); });
+    playIntro(function () { armCards(); ST.refresh(); });
   }
   function close() { showing = false; endIntro(); }
   function check() { var v = visible(); if (v && !showing) open(); else if (!v && showing) close(); }
