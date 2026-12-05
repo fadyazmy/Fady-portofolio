@@ -220,6 +220,7 @@
     tapTimer = setTimeout(function () { spinV += 0; bub.classList.remove('is-funny'); say(pick(POKE), 2, 'poke'); }, 380);
   });
 
+  var bubKey = '', bubW = 0, bubH = 0, bubSide = '';
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
@@ -304,14 +305,18 @@
 
     /* bubble next to him, on the side with room */
     if (cur && scl > .5) {
-      var vw = window.innerWidth, vh = window.innerHeight, bw = bub.offsetWidth, bh = bub.offsetHeight, gap = 14;
+      var vw = window.innerWidth, vh = window.innerHeight, gap = 14;
+      /* measure the bubble only when its text, style or the window changed: reading its size every frame forced a full layout each frame (scroll stutter on phones) */
+      var bKey = txt.textContent.length + '|' + bub.className + '|' + vw;
+      if (bKey !== bubKey) { bubKey = bKey; bubW = bub.offsetWidth; bubH = bub.offsetHeight; }
+      var bw = bubW, bh = bubH;
       var bx, byy, side;
       if (vw - (pos.x + R) - gap >= bw + 10) { side = 'r'; bx = pos.x + R + gap; byy = pos.y - bh / 2; }
       else if (pos.x - R - gap >= bw + 10) { side = 'l'; bx = pos.x - R - gap - bw; byy = pos.y - bh / 2; }
       else if (pos.y + R + gap + bh < vh - 10) { side = 'b'; bx = pos.x - bw / 2; byy = pos.y + R + gap; }
       else { side = 't'; bx = pos.x - bw / 2; byy = pos.y - R - gap - bh; }
       bx = clamp(bx, 10, vw - bw - 10); byy = clamp(byy, 66, vh - bh - 10);
-      bub.setAttribute('data-side', side);
+      if (side !== bubSide) { bubSide = side; bub.setAttribute('data-side', side); }
       bub.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,' + byy.toFixed(1) + 'px,0)';
       var tail = side === 'r' || side === 'l' ? clamp(pos.y - byy, 14, bh - 14) : clamp(pos.x - bx, 18, bw - 18);
       bub.style.setProperty('--tail', tail.toFixed(1) + 'px');

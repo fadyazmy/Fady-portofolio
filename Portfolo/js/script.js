@@ -889,6 +889,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---- Render the video cards (same card template as the original static markup)
     const escapeHtml = str => String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
+    // phones and small cards get the 480px copy of a thumbnail (same picture, a third of the size)
+    function smallSet(src, sizes) {
+      if (!/^\/images\/(thumbs|ads)\/.+\.webp$/.test(src)) return '';
+      return ' srcset="' + escapeHtml(src.replace(/\.webp$/, '-480.webp')) + ' 480w, ' + escapeHtml(src) + ' 720w" sizes="' + sizes + '"';
+    }
+
     function videoCardHtml(video, isFeatured) {
       const viewsText = String(video.views || '').trim();
       const sp = viewsText.indexOf(' ');
@@ -904,7 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<div class="reel-card-inner">' +
           (isFeatured ? '<span class="reel-badge"><span class="status-dot"></span>Featured</span>' : '') +
           '<a class="reel-frame reel-link" href="' + escapeHtml(video.instagramUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Watch ' + title + ' on ' + platform + ' (opens in a new tab)">' +
-            '<img class="reel-thumb" src="' + escapeHtml(video.thumbnail) + '" width="1440" height="2560" alt="' + title + ', short-form reel by Fady Azmy" decoding="async" draggable="false">' +
+            '<img class="reel-thumb" src="' + escapeHtml(video.thumbnail) + '"' + smallSet(video.thumbnail, '(max-width: 640px) 240px, 320px') + ' width="1440" height="2560" alt="' + title + ', short-form reel by Fady Azmy"' + (isFeatured ? ' fetchpriority="high"' : ' loading="lazy"') + ' decoding="async" draggable="false">' +
             '<span class="reel-play" aria-hidden="true">' +
               '<span class="reel-play-ring"></span>' +
               '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>' +

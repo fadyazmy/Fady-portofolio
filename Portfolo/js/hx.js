@@ -79,7 +79,14 @@
     size(); window.addEventListener('resize', size);
     var mx = 0, my = 0, tmx = 0, tmy = 0;
     if (!TOUCH) window.addEventListener('pointermove', function (e) { tmx = e.clientX / window.innerWidth - .5; tmy = e.clientY / window.innerHeight - .5; }, { passive: true });
-    var t0 = performance.now(), lastS = window.pageYOffset, vel = 0;
+    var t0 = performance.now(), lastS = window.pageYOffset, vel = 0, lastOp = '', lastLz = null, busyUntil = 0;
+    /* the lines drift very slowly on their own, so when nothing moves they are redrawn less often (same look, much less work);
+       while the page scrolls or the cursor moves they run at full speed */
+    function busy() { busyUntil = performance.now() + 400; }
+    window.addEventListener('scroll', busy, { passive: true });
+    window.addEventListener('pointermove', busy, { passive: true });
+    window.addEventListener('wheel', busy, { passive: true });
+    window.addEventListener('touchmove', busy, { passive: true });
     function draw(now) {
       var s = window.pageYOffset;
       vel = lerp(vel, Math.min(1, Math.abs(s - lastS) / 40), .08); lastS = s;
@@ -88,15 +95,17 @@
       var stage = 0;                                                   // how much of the dark home story fills the screen
       if (onHome() && hxRoot) { var r = hxRoot.getBoundingClientRect(); stage = clamp(r.bottom / window.innerHeight, 0, 1); }
       var D = dark ? 1 : stage;
-      back.style.opacity = dark ? 0 : stage;
-      if (hxRoot && !onHome()) hxRoot.classList.remove('is-message');
-      if (hxRoot) hxRoot.classList.toggle('is-light-zone', !dark && (!onHome() || stage < .35));
+      /* only touch the page when something changed: writing styles every frame made the other animations re-measure the page each frame */
+      var op = (dark ? 0 : stage).toFixed(3), lz = !dark && (!onHome() || stage < .35);
+      if (op !== lastOp) { lastOp = op; back.style.opacity = op; }
+      if (hxRoot && !onHome() && hxRoot.classList.contains('is-message')) hxRoot.classList.remove('is-message');
+      if (hxRoot && lz !== lastLz) { lastLz = lz; hxRoot.classList.toggle('is-light-zone', lz); }
       gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, RM ? 0 : (now - t0) / 1000);
       gl.uniform1f(U.S, s); gl.uniform1f(U.D, D); gl.uniform1f(U.V, RM ? 0 : vel); gl.uniform2f(U.M, mx, my);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     if (RM) { draw(t0); window.addEventListener('scroll', function () { draw(performance.now()); }, { passive: true }); window.addEventListener('resize', function () { draw(performance.now()); }); new MutationObserver(function () { draw(performance.now()); }).observe(root, { attributes: true }); }
-    else { var odd = false; (function loop(now) { odd = !odd; if (!document.hidden && (!TOUCH || odd)) draw(now); requestAnimationFrame(loop); })(t0); }
+    else { var n = 0; (function loop(now) { n++; var every = now < busyUntil ? (TOUCH ? 2 : 1) : (TOUCH ? 3 : 2); if (!document.hidden && n % every === 0) draw(now); requestAnimationFrame(loop); })(t0); }
     return { back: back };
   })();
 
@@ -138,13 +147,18 @@
   /* ------------------------------------------------------------------ work gallery + ads strip (from the site's own data) */
   var track = document.getElementById('hx-track');
   var vids = (typeof portfolioVideos !== 'undefined' && Array.isArray(portfolioVideos)) ? portfolioVideos.filter(Boolean) : [];
+  /* the 480px copy of a thumbnail or ad for small spots (same picture, a third of the size) */
+  var small = function (src, sizes) {
+    if (!/^\/images\/(thumbs|ads)\/.+\.webp$/.test(src)) return '';
+    return ' srcset="' + esc(src.replace(/\.webp$/, '-480.webp')) + ' 480w, ' + esc(src) + (/\/thumbs\//.test(src) ? ' 720w' : ' 800w') + '" sizes="' + sizes + '"';
+  };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   vids.forEach(function (v, i) {
     var el = document.createElement('article'); el.className = 'hx-card';
     var href = v.instagramUrl || '/work#reels', ext = /^https?:/.test(href);
     el.innerHTML = '<span class="hx-card-idx" aria-hidden="true">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
       '<a href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + ' aria-label="' + esc(v.title) + (ext ? ' (opens in a new tab)' : '') + '">' +
-      '<span class="hx-card-img"><img src="' + esc(v.thumbnail) + '" alt="" loading="lazy" width="300" height="533">' +
+      '<span class="hx-card-img"><img src="' + esc(v.thumbnail) + '"' + small(v.thumbnail, '300px') + ' alt="" loading="lazy" width="300" height="533">' +
       '<span class="hx-card-play" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></span></span>' +
       '<span class="hx-card-meta"><span class="hx-card-t">' + esc(v.title) + '</span>' + (v.views ? '<span class="hx-card-v">' + esc(v.views) + '</span>' : '') + '</span></a>';
     track.appendChild(el);
@@ -153,7 +167,7 @@
   var adImgs = [].slice.call(document.querySelectorAll('#ads img')).map(function (im) { return im.getAttribute('src'); }).filter(Boolean);
   if (!adImgs.length && adsRun && adsRun.getAttribute('data-ads')) adImgs = adsRun.getAttribute('data-ads').split(' ').filter(Boolean);   /* home: list written by tools/build_pages.py */
   if (adImgs.length && adsRun) {
-    var html = adImgs.map(function (s) { return '<img src="' + esc(s) + '" alt="" width="800" height="1000" decoding="async" draggable="false">'; }).join('');
+    var html = adImgs.map(function (s) { return '<img src="' + esc(s) + '"' + small(s, '240px') + ' alt="" width="800" height="1000" decoding="async" draggable="false">'; }).join('');
     adsRun.innerHTML = html + html;
   } else if (adsRun) { adsRun.closest('.hx-ads').style.display = 'none'; }
 

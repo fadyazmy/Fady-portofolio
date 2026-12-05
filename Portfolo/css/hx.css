@@ -562,3 +562,7 @@ html.site-locked #hero.fx-fin { min-height: 100vh; min-height: 100svh; padding: 
 .faq-item summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--radius-lg); }
 .faq-item p { margin: 0; padding: 0 22px 20px; color: var(--text-secondary); line-height: 1.7; }
 .faq-item a { color: var(--accent-primary); }
+
+/* 404 page */
+.notfound-section { min-height: 70vh; min-height: 70svh; display: flex; align-items: center; }
+.notfound-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 8px; }
