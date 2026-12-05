@@ -162,7 +162,7 @@
   function stActive(st) { if (!st) return false; var y = window.pageYOffset; return y >= st.start - 2 && y <= st.end + 2; }
   function beat() {
     var vh = window.innerHeight;
-    if (document.querySelector('.hx-root.menu-open') || document.querySelector('.mobile-nav-drawer.is-open')) return 'hide';
+    if (document.querySelector('.hx-root.menu-open') || document.querySelector('.mobile-nav-drawer.is-open') || root.classList.contains('xp-intro-on')) return 'hide';
     if (onHome()) {
       var S = window.__hxST || {}, r;
       if ((r = rectOf('hero')) && r.top < vh * .55) return 'outro';

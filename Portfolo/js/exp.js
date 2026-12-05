@@ -1,7 +1,8 @@
 /* ==========================================================================
    EXPERIENCE: career timeline in the home-page style
+   - opening sequence every time the page is opened: Since 2024 -> the four roles on a line -> Now -> Let's start
    - sticky side panel: rolling year odometer, role counter, rail that fills as you read
-   - cards enter in 3D, job titles roll in large, numbers spin into place, bullets draw in
+   - each card flips over when you reach it, then its lines appear one by one as you scroll
    - the role being read is lit; the others step back
    The text of every role stays exactly as written in the page.
    ========================================================================== */
@@ -17,25 +18,41 @@
   if (!container || !items.length) return;
   function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
   /* ------------------------------------------------------------------ read the roles from the page */
   var roles = items.map(function (it) {
     var date = txt(it.querySelector('.date-tag'));
-    var y = (date.match(/20\d\d/) || ['2024'])[0];
-    return { title: txt(it.querySelector('.role-title')), company: txt(it.querySelector('.role-company')).split(/\s+[—-]\s+/)[0], date: date, year: y, live: /present/i.test(date) };
+    var m = date.match(/([A-Za-z]+)\s+(20\d\d)/) || [0, 'jan', '2024'];
+    var mi = Math.max(0, MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()));
+    return { title: txt(it.querySelector('.role-title')), company: txt(it.querySelector('.role-company')).split(/\s+[—-]\s+/)[0],
+             date: date, year: m[2], start: +m[2] * 12 + mi, live: /present/i.test(date) };
   });
+  var first = roles.reduce(function (a, r) { return Math.min(a, r.start); }, 1e9);
+  var nowD = new Date(), nowM = Math.max(nowD.getFullYear() * 12 + nowD.getMonth(), first + 1);
+  var firstYear = Math.floor(first / 12);
+
+  function reelCols(cls) {
+    var cols = '';
+    for (var c = 0; c < 4; c++) {
+      var digits = ''; for (var d = 0; d < 10; d++) digits += '<span>' + d + '</span>';
+      cols += '<span class="xp-col"><span class="' + cls + '">' + digits + '</span></span>';
+    }
+    return cols;
+  }
+  function setReels(reels, year, stagger) {
+    String(year).split('').forEach(function (d, k) {
+      reels[k].style.transitionDelay = (stagger ? k * 70 : 0) + 'ms';
+      reels[k].style.transform = 'translateY(' + (-d * 10) + '%)';
+    });
+  }
 
   /* ------------------------------------------------------------------ side panel */
   var aside = document.createElement('aside');
   aside.className = 'xp-aside'; aside.setAttribute('aria-hidden', 'true');
-  var cols = '';
-  for (var c = 0; c < 4; c++) {
-    var digits = ''; for (var d = 0; d < 10; d++) digits += '<span>' + d + '</span>';
-    cols += '<span class="xp-col"><span class="xp-reel">' + digits + '</span></span>';
-  }
   aside.innerHTML =
     '<div class="xp-a-top"><span class="xp-pulse"></span><span class="xp-since">Since</span></div>' +
-    '<div class="xp-year">' + cols + '</div>' +
+    '<div class="xp-year">' + reelCols('xp-reel') + '</div>' +
     '<div class="xp-a-meta"><span class="xp-count"><b class="xp-idx"><span class="xp-idx-in">01</span></b><i>/ ' + pad(roles.length) + '</i></span>' +
     '<span class="xp-a-role"><span class="xp-a-title"></span><span class="xp-a-co"></span><span class="xp-a-date"></span></span></div>' +
     '<ol class="xp-rail"><span class="xp-rail-fill"></span>' + roles.map(function (r, i) {
@@ -49,7 +66,7 @@
   var idxIn = aside.querySelector('.xp-idx-in'), aTitle = aside.querySelector('.xp-a-title'), aCo = aside.querySelector('.xp-a-co'), aDate = aside.querySelector('.xp-a-date');
   var railLis = [].slice.call(aside.querySelectorAll('.xp-rail li')), railFill = aside.querySelector('.xp-rail-fill'), pulse = aside.querySelector('.xp-pulse'), since = aside.querySelector('.xp-since');
 
-  /* ------------------------------------------------------------------ cards */
+  /* ------------------------------------------------------------------ cards: a front (the role, as written) and a back cover */
   function rollDigits(el) {                                  // "35M+ cumulative views" -> digits become spinning reels
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], n;
     while ((n = walker.nextNode())) nodes.push(n);
@@ -69,26 +86,38 @@
       node.parentNode.replaceChild(frag, node);
     });
   }
-  items.forEach(function (it, i) {
+  function plainDigits(scope) {
+    scope.querySelectorAll('.achievement-callout strong[aria-label]').forEach(function (s) { s.textContent = s.getAttribute('aria-label'); s.removeAttribute('aria-label'); });
+  }
+  var cards = items.map(function (it, i) {
     it.classList.add('xp-item'); it.removeAttribute('data-reveal');
     var card = it.querySelector('.timeline-card');
+    var front = document.createElement('div'); front.className = 'xp-front';
+    while (card.firstChild) front.appendChild(card.firstChild);
+    card.appendChild(front);
+    var back = document.createElement('div'); back.className = 'xp-back'; back.setAttribute('aria-hidden', 'true');
+    back.innerHTML = '<span class="xp-back-num">' + pad(i + 1) + '</span><span class="xp-back-t">' + roles[i].title + '</span><span class="xp-back-co">' + roles[i].company + '</span><span class="xp-back-d">' + roles[i].date + '</span>';
+    card.appendChild(back);
     var num = document.createElement('span'); num.className = 'xp-num'; num.setAttribute('aria-hidden', 'true'); num.textContent = pad(i + 1);
-    card.insertBefore(num, card.firstChild);
-    var glow = document.createElement('span'); glow.className = 'xp-glow'; glow.setAttribute('aria-hidden', 'true'); card.insertBefore(glow, card.firstChild);
+    front.insertBefore(num, front.firstChild);
+    var glow = document.createElement('span'); glow.className = 'xp-glow'; glow.setAttribute('aria-hidden', 'true'); front.insertBefore(glow, front.firstChild);
     var h = it.querySelector('.role-title');
     if (h) { var t = h.textContent.trim(); h.innerHTML = '<span class="xp-line"><span class="xp-line-in">' + t + '</span><span class="xp-ghost" aria-hidden="true">' + t + '</span></span>'; }
     var tag = it.querySelector('.date-tag');
     if (tag && roles[i].live) { var dot = document.createElement('span'); dot.className = 'xp-live'; dot.setAttribute('aria-hidden', 'true'); tag.insertBefore(dot, tag.firstChild); }
     [].slice.call(it.querySelectorAll('.achievement-callout strong')).forEach(rollDigits);
-    /* light that follows the pointer + a slight tilt */
     if (HOVER && !RM) {
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
-        card.style.setProperty('--rx', ((.5 - y) * 4).toFixed(2) + 'deg'); card.style.setProperty('--ry', ((x - .5) * 5).toFixed(2) + 'deg');
+      front.addEventListener('pointermove', function (e) {
+        var r = front.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        front.style.setProperty('--mx', (x * 100).toFixed(1) + '%'); front.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        front.style.setProperty('--rx', ((.5 - y) * 4).toFixed(2) + 'deg'); front.style.setProperty('--ry', ((x - .5) * 5).toFixed(2) + 'deg');
       });
-      card.addEventListener('pointerleave', function () { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+      front.addEventListener('pointerleave', function () { front.style.setProperty('--rx', '0deg'); front.style.setProperty('--ry', '0deg'); });
     }
+    /* the lines that appear one by one */
+    var steps = [].slice.call(it.querySelectorAll('.role-type-tag, .role-title, .role-company-info, .role-badge-date, .role-highlight-text, .achievement-callout, .role-responsibilities-title, .role-bullets li'));
+    steps.forEach(function (s) { s.classList.add('xp-step'); });
+    return { it: it, card: card, front: front, num: num, steps: steps, flipped: false, pending: [], tweens: [] };
   });
   sec.querySelectorAll('.section-header, .section-header [data-reveal]').forEach(function (e) { e.removeAttribute('data-reveal'); });
   var title = sec.querySelector('.section-title');
@@ -101,87 +130,166 @@
 
   /* ------------------------------------------------------------------ the role being read */
   var active = -1;
-  function setActive(i) {
-    if (i === active || i < 0) return;
-    var first = active < 0; active = i;
+  function setActive(i, force) {
+    if ((i === active && !force) || i < 0) return;
+    var firstSet = active < 0; active = i;
     var r = roles[i];
-    r.year.split('').forEach(function (d, k) {
-      reels[k].style.transitionDelay = (first || RM ? 0 : k * 70) + 'ms';
-      reels[k].style.transform = 'translateY(' + (-d * 10) + '%)';
-    });
+    setReels(reels, r.year, !firstSet && !RM);
     idxIn.textContent = pad(i + 1);
-    if (!first && !RM) { idxIn.classList.remove('xp-pop'); void idxIn.offsetWidth; idxIn.classList.add('xp-pop'); }
+    if (!firstSet && !RM) { idxIn.classList.remove('xp-pop'); void idxIn.offsetWidth; idxIn.classList.add('xp-pop'); }
     aTitle.textContent = r.title; aCo.textContent = r.company; aDate.textContent = r.date;
-    aside.querySelector('.xp-a-role').classList.remove('xp-swap'); void aside.offsetWidth; if (!RM) aside.querySelector('.xp-a-role').classList.add('xp-swap');
+    var ar = aside.querySelector('.xp-a-role'); ar.classList.remove('xp-swap'); void ar.offsetWidth; if (!RM) ar.classList.add('xp-swap');
     pulse.classList.toggle('is-live', r.live); since.textContent = r.live ? 'Since · Now' : 'Since';
     railLis.forEach(function (li, k) { li.classList.toggle('is-on', k === i); li.classList.toggle('is-past', k < i); });
     items.forEach(function (it, k) { it.classList.toggle('is-active', k === i); });
   }
   setActive(0);
 
-  /* ------------------------------------------------------------------ motion (built the first time the page is shown) */
-  var built = false;
-  function visible() { return sec.offsetParent !== null && sec.offsetHeight > 0; }
-  function build() {
-    if (built || !visible()) return;
-    built = true;
-    var gsap = window.gsap, ST = window.ScrollTrigger;
-    if (!gsap || !ST) { RM = true; }
-    if (!RM) gsap.registerPlugin(ST);
+  if (RM || !window.gsap || !window.ScrollTrigger) {         // no motion: everything shown as it is
+    plainDigits(sec);
+    sec.classList.add('xp-static');
+    var io = function (i) { return function (es) { es.forEach(function (e) { if (e.isIntersecting) setActive(i); }); }; };
+    items.forEach(function (it, i) { new IntersectionObserver(io(i), { rootMargin: '-45% 0px -45% 0px' }).observe(it); });
+    railFill.style.setProperty('--p', 1);
+    return;
+  }
 
-    /* active role + rail fill (also without motion, so the panel stays in step) */
-    var mid = function () { return window.innerWidth <= 900 ? '62%' : '55%'; };
-    items.forEach(function (it, i) {
-      if (ST) ST.create({ trigger: it, start: function () { return 'top ' + mid(); }, end: function () { return 'bottom ' + mid(); }, onToggle: function (s) { if (s.isActive) setActive(i); } });
-      else {
-        new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) setActive(i); }); }, { rootMargin: '-45% 0px -45% 0px' }).observe(it);
+  var gsap = window.gsap, ST = window.ScrollTrigger;
+  gsap.registerPlugin(ST);
+  sec.classList.add('xp-anim');
+
+  /* ------------------------------------------------------------------ opening sequence */
+  var intro = document.createElement('div');
+  intro.className = 'xp-intro';
+  var span = nowM - first;
+  var dots = roles.slice().sort(function (a, b) { return a.start - b.start; }).map(function (r, k) {
+    var p = (r.start - first) / span;
+    return '<li style="--x:' + (p * 100).toFixed(2) + '%" class="' + (k % 2 ? 'up' : 'down') + '" data-p="' + p.toFixed(4) + '"><i></i><span><b>' + r.company + '</b><small>' + r.date.split(/\s+[–-]\s+/)[0] + '</small></span></li>';
+  }).join('');
+  intro.innerHTML =
+    '<div class="xpi-inner" aria-hidden="true">' +
+      '<p class="xpi-eyebrow"><span>My Experience</span></p>' +
+      '<div class="xpi-since"><span>Since</span></div>' +
+      '<div class="xpi-year">' + reelCols('xpi-reel') + '</div>' +
+      '<div class="xpi-track"><span class="xpi-line"><span class="xpi-line-fill"></span></span><span class="xpi-head"></span><ol>' + dots + '</ol><span class="xpi-now">Now</span></div>' +
+      '<div class="xpi-start"><span class="xpi-start-in">Let\'s start</span><span class="xpi-start-ghost">Let\'s start</span></div>' +
+    '</div>' +
+    '<button type="button" class="xpi-skip">Skip intro</button>';
+  document.body.appendChild(intro);
+  var iReels = [].slice.call(intro.querySelectorAll('.xpi-reel'));
+  var introTl = null;
+
+  function lock(on) {
+    root.classList.toggle('xp-intro-on', on);
+    if (window.__lenis) { on ? window.__lenis.stop() : window.__lenis.start(); }
+  }
+  function endIntro() {
+    if (introTl) { introTl.kill(); introTl = null; }
+    gsap.set(intro, { autoAlpha: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+    lock(false);
+  }
+  function playIntro(done) {
+    if (introTl) introTl.kill();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    lock(true);
+    setReels(iReels, firstYear, false);
+    var line = intro.querySelector('.xpi-line-fill'), head = intro.querySelector('.xpi-head'), lis = [].slice.call(intro.querySelectorAll('.xpi-track li'));
+    gsap.set(intro, { autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+    gsap.set(lis, { autoAlpha: 0, scale: .4 });
+    var T0 = 1.0, DUR = 1.7;
+    var tl = introTl = gsap.timeline({ onComplete: function () { introTl = null; lock(false); gsap.set(intro, { autoAlpha: 0 }); done(); } });
+    tl.fromTo(intro.querySelector('.xpi-eyebrow span'), { yPercent: 110 }, { yPercent: 0, duration: .6, ease: 'power3.out' }, 0)
+      .fromTo(intro.querySelector('.xpi-since span'), { yPercent: 110 }, { yPercent: 0, duration: .7, ease: 'power4.out' }, .15)
+      .fromTo(intro.querySelectorAll('.xpi-year .xp-col'), { yPercent: 110 }, { yPercent: 0, duration: .8, stagger: .07, ease: 'power4.out' }, .3)
+      .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: DUR, ease: 'power1.inOut' }, T0)
+      .fromTo(head, { left: '0%', autoAlpha: 0 }, { left: '100%', autoAlpha: 1, duration: DUR, ease: 'power1.inOut' }, T0)
+      .fromTo(intro.querySelector('.xpi-now'), { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: .4 }, T0 + DUR - .15);
+    /* each role pops when the line reaches it; the year rolls on as the line crosses into a new year */
+    var ease = gsap.parseEase('power1.inOut');
+    var timeAt = function (p) { var lo = 0, hi = 1; for (var k = 0; k < 24; k++) { var m = (lo + hi) / 2; if (ease(m) < p) lo = m; else hi = m; } return T0 + lo * DUR; };
+    lis.forEach(function (li) { tl.to(li, { autoAlpha: 1, scale: 1, duration: .45, ease: 'back.out(2.4)' }, timeAt(+li.getAttribute('data-p'))); });
+    for (var y = firstYear + 1; y * 12 <= nowM; y++) {
+      (function (yy) { tl.call(function () { setReels(iReels, yy, true); }, null, timeAt((yy * 12 - first) / span)); })(y);
+    }
+    tl.fromTo(intro.querySelector('.xpi-start-in'), { yPercent: 110 }, { yPercent: 0, duration: .8, ease: 'power4.out' }, T0 + DUR + .15)
+      .fromTo(intro.querySelector('.xpi-start-ghost'), { yPercent: -110 }, { yPercent: 110, duration: 1, ease: 'power2.inOut' }, T0 + DUR + .2)
+      .to(intro, { clipPath: 'inset(0% 0% 100% 0%)', duration: .85, ease: 'power4.inOut' }, T0 + DUR + 1.15);
+  }
+  intro.querySelector('.xpi-skip').addEventListener('click', function () { if (introTl) introTl.progress(1); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && introTl) introTl.progress(1); });
+
+  /* ------------------------------------------------------------------ cards: flip, then lines one by one */
+  var triggers = [];
+  function reveal(c, s, delay) {
+    setTimeout(function () {
+      s.classList.add('is-in');
+      if (s.classList.contains('achievement-callout')) {
+        var cols = s.querySelectorAll('.xp-dg-in');
+        cols.forEach(function (col) { gsap.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (col.children.length - 1) / col.children.length, duration: 1.3, ease: 'power3.out' }); });
+        if (cols.length) setTimeout(function () { plainDigits(s); }, 1400);
       }
+    }, delay || 0);
+  }
+  function resetCards() {
+    triggers.forEach(function (t) { t.kill(); }); triggers = [];
+    cards.forEach(function (c) {
+      c.tweens.forEach(function (t) { t.kill(); }); c.tweens = [];
+      c.flipped = false; c.pending = [];
+      gsap.set(c.card, { rotateY: 180, y: 40 });
+      c.steps.forEach(function (s) { s.classList.remove('is-in'); });
     });
-    if (ST) ST.create({ trigger: container, start: 'top 60%', end: 'bottom 60%', onUpdate: function (s) { railFill.style.setProperty('--p', s.progress.toFixed(4)); } });
-    if (RM) { railFill.style.setProperty('--p', 1); sec.classList.add('xp-static'); return; }
-
-    /* header: words roll up, outline sweeps through */
-    var head = sec.querySelector('.section-header');
-    gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%', once: true } })
-      .from(head.querySelector('.section-eyebrow'), { autoAlpha: 0, y: 14, duration: .6, ease: 'power2.out' })
-      .from(head.querySelectorAll('.xp-w-in'), { yPercent: 115, rotate: 4, duration: 1, stagger: .08, ease: 'power4.out' }, .1)
-      .from(head.querySelector('.section-rule'), { scaleX: 0, duration: .9, ease: 'power3.inOut' }, .4)
-      .from(aside, { autoAlpha: 0, x: -30, duration: .9, ease: 'power3.out' }, .3);
-
-    items.forEach(function (it, i) {
-      var card = it.querySelector('.timeline-card');
-      var num = it.querySelector('.xp-num');
-      var tl = gsap.timeline({ scrollTrigger: { trigger: it, start: 'top 84%', once: true } });
-      tl.fromTo(card, { autoAlpha: 0, y: 90, rotateX: 14, clipPath: 'inset(14% 0% 0% 0% round 22px)' },
-                      { autoAlpha: 1, y: 0, rotateX: 0, clipPath: 'inset(0% 0% 0% 0% round 22px)', duration: 1.15, ease: 'power4.out', clearProps: 'clipPath,transform' })
-        .from(num, { scale: 1.6, autoAlpha: 0, duration: 1.2, ease: 'power3.out' }, .1)
-        .from(it.querySelector('.role-type-tag'), { autoAlpha: 0, y: 12, duration: .5 }, .25)
-        .from(it.querySelectorAll('.xp-line-in'), { yPercent: 110, duration: .9, ease: 'power4.out' }, .3)
-        .fromTo(it.querySelectorAll('.xp-ghost'), { yPercent: -110 }, { yPercent: 110, duration: 1.1, ease: 'power2.inOut' }, .32)
-        .from(it.querySelector('.role-company-info'), { autoAlpha: 0, y: 12, duration: .5 }, .5)
-        .from(it.querySelector('.role-badge-date'), { autoAlpha: 0, scale: .6, duration: .6, ease: 'back.out(2)' }, .55)
-        .from(it.querySelectorAll('.role-highlight-text, .role-responsibilities-title'), { autoAlpha: 0, y: 16, duration: .6, stagger: .08 }, .62)
-        .from(it.querySelectorAll('.achievement-callout'), { autoAlpha: 0, x: -30, duration: .7, stagger: .12, ease: 'power3.out' }, .65)
-        .from(it.querySelectorAll('.role-bullets li'), { autoAlpha: 0, x: 24, duration: .6, stagger: .07, ease: 'power3.out' }, .75)
-        .from(it.querySelectorAll('.role-bullets li'), { '--bar': 0, duration: .6, stagger: .07 }, .85);
-      it.querySelectorAll('.xp-dg-in').forEach(function (col) {
-        tl.fromTo(col, { yPercent: 0 }, { yPercent: function () { return -100 * (col.children.length - 1) / col.children.length; }, duration: 1.3, ease: 'power3.out' }, .8);
+  }
+  function armCards() {
+    cards.forEach(function (c) {
+      triggers.push(ST.create({ trigger: c.it, start: 'top 84%', once: true, onEnter: function () {
+        c.tweens.push(gsap.to(c.card, { rotateY: 0, y: 0, duration: 1.15, ease: 'power3.inOut', onComplete: function () {
+          c.flipped = true;
+          c.pending.forEach(function (s, k) { reveal(c, s, k * 120); }); c.pending = [];
+        } }));
+      } }));
+      c.steps.forEach(function (s) {
+        triggers.push(ST.create({ trigger: s, start: 'top 90%', once: true, onEnter: function () {
+          if (c.flipped) reveal(c, s, 0); else c.pending.push(s);
+        } }));
       });
-      /* once the numbers have landed, put the plain text back (exact spacing, selectable) */
-      tl.add(function () { it.querySelectorAll('.achievement-callout strong[aria-label]').forEach(function (s) { s.textContent = s.getAttribute('aria-label'); s.removeAttribute('aria-label'); }); });
-      /* the big number drifts slower than the card */
-      gsap.fromTo(num, { y: 70 }, { y: -70, ease: 'none', scrollTrigger: { trigger: it, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+      c.tweens.push(gsap.fromTo(c.num, { y: 70 }, { y: -70, ease: 'none', scrollTrigger: { trigger: c.it, start: 'top bottom', end: 'bottom top', scrub: .6 } }));
     });
+  }
+
+  /* ------------------------------------------------------------------ panel + header */
+  var mid = function () { return window.innerWidth <= 900 ? '62%' : '55%'; };
+  items.forEach(function (it, i) {
+    ST.create({ trigger: it, start: function () { return 'top ' + mid(); }, end: function () { return 'bottom ' + mid(); }, onToggle: function (s) { if (s.isActive) setActive(i); } });
+  });
+  ST.create({ trigger: container, start: 'top 60%', end: 'bottom 60%', onUpdate: function (s) { railFill.style.setProperty('--p', s.progress.toFixed(4)); } });
+  var headEl = sec.querySelector('.section-header');
+  function playHeader() {
+    gsap.timeline()
+      .fromTo(headEl.querySelector('.section-eyebrow'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out' })
+      .fromTo(headEl.querySelectorAll('.xp-w-in'), { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1, stagger: .08, ease: 'power4.out' }, .05)
+      .fromTo(headEl.querySelector('.section-rule'), { scaleX: 0 }, { scaleX: 1, duration: .9, ease: 'power3.inOut' }, .3)
+      .fromTo(aside, { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: .9, ease: 'power3.out' }, .25);
+  }
+
+  /* ------------------------------------------------------------------ every time the Experience page is opened */
+  function visible() { return root.getAttribute('data-view') === 'experience' && sec.offsetParent !== null; }
+  var showing = false;
+  function open() {
+    showing = true;
+    resetCards();
+    gsap.set(headEl.querySelectorAll('.xp-w-in'), { yPercent: 115 });
+    gsap.set(aside, { autoAlpha: 0 });
+    setActive(0, true);
     ST.refresh();
+    playIntro(function () { playHeader(); armCards(); ST.refresh(); });
   }
-  if (RM || !window.gsap) {                                  // no motion: plain numbers
-    sec.querySelectorAll('.achievement-callout strong[aria-label]').forEach(function (s) { s.textContent = s.getAttribute('aria-label'); s.removeAttribute('aria-label'); });
-  }
-  build();
-  window.addEventListener('load', build);
+  function close() { showing = false; endIntro(); }
+  function check() { var v = visible(); if (v && !showing) open(); else if (!v && showing) close(); }
   var lastView = root.getAttribute('data-view');
   new MutationObserver(function () {
     var v = root.getAttribute('data-view'); if (v === lastView) return; lastView = v;
-    setTimeout(function () { build(); if (built && window.ScrollTrigger) window.ScrollTrigger.refresh(); }, 80);
+    setTimeout(check, 60);
   }).observe(root, { attributes: true, attributeFilter: ['data-view'] });
+  if (document.readyState === 'complete') check(); else window.addEventListener('load', check);
+  setTimeout(check, 50);
 })();
