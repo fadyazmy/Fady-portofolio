@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOME STORY + 3D CONTOUR BACKGROUND
    - Contour background: WebGL terrain lines seen in perspective, drifting with scroll (every page)
-   - Home: glass ring around the head, cursor reveal mask (only while the visitor moves the cursor or a finger), message card with signature,
+   - Home: clear glass frame drifting over the eyes (no blur), glass ring around the head, cursor reveal mask (only while the visitor moves the cursor or a finger), message card with signature,
      pixel wipes, case study with rolling numbers, top-reel phone pass, 3D horizontal work gallery.
    Respects prefers-reduced-motion (static layout, no pinning, one still frame of the background).
    ========================================================================== */
@@ -142,7 +142,7 @@
 
   /* ------------------------------------------------------------------ portrait: halo, reveal mask */
   var stage = document.getElementById('hx-stage'), pin = stage.querySelector('.hx-pin');
-  var photo = document.getElementById('hx-photo'), halo = document.querySelector('#hx-face .hx-halo');
+  var photo = document.getElementById('hx-photo'), lens = document.getElementById('hx-lens'), halo = document.querySelector('#hx-face .hx-halo');
   var cv = document.getElementById('hx-reveal'), ctx = cv.getContext('2d');
   var mk = document.createElement('canvas'), mx = mk.getContext('2d');
   var fog = document.createElement('canvas'), fx = fog.getContext('2d');
@@ -191,7 +191,7 @@
   pin.addEventListener('touchstart', pointer, { passive: true });
   pin.addEventListener('touchmove', pointer, { passive: true });
 
-  var revealOn = true, t0 = performance.now(), hintGone = false, haloSpin = 0, lastSY = window.pageYOffset;
+  var revealOn = true, lensX = 0, lensY = 0, t0 = performance.now(), hintGone = false, haloSpin = 0, lastSY = window.pageYOffset;
   var hint = document.getElementById('hx-hint');
   function frame(now) {
     requestAnimationFrame(frame);
@@ -200,6 +200,17 @@
     var t = (now - t0) / 1000, F = face();
     /* the face stays clean; only the thin glass ring around the head moves, and it turns a little more while the page scrolls */
     var sy = window.pageYOffset; haloSpin += clamp(sy - lastSY, -60, 60) * .12; lastSY = sy;
+    /* clear glass frame: drifts and breathes over the eyes, leaning a little toward the cursor */
+    if (lens) {
+      var pull = 0, pdx = 0, pdy = 0;
+      if (P.has && now - P.lastMove < 2500) { pdx = (P.tx - F.x) / DPR; pdy = (P.ty - F.y) / DPR; pull = clamp(1 - Math.hypot(pdx, pdy) / 420, 0, 1) * .16; }
+      var wx = Math.sin(t * .9) * F.w / DPR * .045 + Math.sin(t * 2.3) * F.w / DPR * .012, wy = Math.sin(t * 1.3 + 1) * F.h / DPR * .014;
+      lensX = lerp(lensX, wx + pdx * pull, .08); lensY = lerp(lensY, wy + pdy * pull * .6, .08);
+      var lr = Math.sin(t * .7) * 3.5, ls = 1 + Math.sin(t * 1.7) * .04;
+      lens.style.transform = 'translate(-50%,-50%) translate(' + lensX.toFixed(1) + 'px,' + lensY.toFixed(1) + 'px) rotate(' + lr.toFixed(2) + 'deg) scale(' + ls.toFixed(3) + ',' + (2 - ls).toFixed(3) + ')';
+      var r1 = 44 + Math.sin(t * 1.1) * 8, r2 = 56 + Math.sin(t * 1.6 + 2) * 8, r3 = 52 + Math.sin(t * 1.3 + 4) * 10, r4 = 48 + Math.sin(t * .9 + 1) * 10;
+      lens.style.borderRadius = r1.toFixed(0) + '% ' + (100 - r1).toFixed(0) + '% ' + r2.toFixed(0) + '% ' + (100 - r2).toFixed(0) + '% / ' + r3.toFixed(0) + '% ' + r4.toFixed(0) + '% ' + (100 - r4).toFixed(0) + '% ' + (100 - r3).toFixed(0) + '%';
+    }
     if (halo) halo.style.transform = 'perspective(600px) rotateY(' + (Math.sin(t * .6) * 14).toFixed(2) + 'deg) rotateX(' + (Math.sin(t * .45) * 6).toFixed(2) + 'deg) rotateZ(' + (Math.sin(t * .3) * 3 + haloSpin).toFixed(2) + 'deg)';
 
     if (!revealOn || !alt.complete || !alt.naturalWidth) return;

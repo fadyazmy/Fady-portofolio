@@ -11,35 +11,104 @@
   var SRC = '/images/hx/fady-cut.webp';
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
-  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  var lastPick = new Map();
+  function pick(a) {                                     // random, but never the same line twice in a row
+    if (a.length < 2) return a[0];
+    var prev = lastPick.get(a), i;
+    do { i = Math.floor(Math.random() * a.length); } while (i === prev);
+    lastPick.set(a, i); return a[i];
+  }
   function onHome() { return root.classList.contains('site-locked'); }
   function mob() { return window.innerWidth <= 760; }
 
-  /* ------------------------------------------------------------------ what he says */
+  /* ------------------------------------------------------------------ what he says
+     Each moment has several versions; a different one is picked every time, so he never sounds scripted.
+     Every number here comes from the site itself. */
   var LINES = {
-    intro:  ["Hey, it's me, Fady! Let me walk you through my work."],
-    caseA:  ["This is one of my reels: 'A Message to My Manager'.", "Watch that line. That's the views going up."],
-    stats:  ["Look here! 45M+ views across all platforms.", "16M+ of them came from one single reel.", "My Vea Ilcazar campaign generated 114M+ EGP in sales.", "And El Qady Auto got 500K+ views in just one week."],
-    top:    ["This is my top reel. 16M+ views across platforms!"],
-    works:  ["These are my reels. Tap any card to watch it."],
-    ads:    ["And these are static ads I designed."],
-    outro:  ["That's me. Want to work together? Hit Connect up there!"],
-    about:  ["This is my story: from content creator to Social Media Manager."],
-    skills: ["These are the skills I bring to the table."],
-    experience: ["Here's where I've worked so far."],
-    projects: ["Real results: 1.5M+ views for Afandina Cars Showroom.", "And 500K+ views in one week for El Qady Auto."],
-    reels:  ["My reels. Swipe through and tap one to watch it."],
-    adsP:   ["Static ads I designed. Take a look."],
-    credentials: ["My education, my mentors and the languages I speak."],
-    contact: ["Let's talk! Send me a message right here."]
+    intro: [
+      ["Hey, it's me, Fady! Let me walk you through my work."],
+      ["Hi there! I'm Fady. Come on, I'll show you around."],
+      ["Welcome! I'm Fady, and this is my work. Let's go."],
+      ["Hey! Fady here. Scroll with me, I'll explain everything."]
+    ],
+    caseA: [
+      ["This is one of my reels: 'A Message to My Manager'.", "Watch that line. That's the views going up."],
+      ["'A Message to My Manager' is one of my favourite reels.", "See that line climbing? Those are real views."],
+      ["This reel started as a simple idea.", "Then the views just kept climbing."]
+    ],
+    stats: [
+      ["Look here! 45M+ views across all platforms.", "16M+ of them came from one single reel."],
+      ["These numbers are real: 114M+ EGP in sales for Vea Ilcazar.", "And 500K+ views in one week for El Qady Auto."],
+      ["45M+ views in total. Not bad, right?", "My Vea Ilcazar campaign generated 114M+ EGP in sales."],
+      ["16M+ views on one reel. Still can't believe it.", "And El Qady Auto got 500K+ views in just 7 days."]
+    ],
+    top: [
+      ["This is my top reel. 16M+ views across platforms!"],
+      ["Here it is: 'A Message to My Manager'. 16M+ views."],
+      ["My biggest reel so far. 16M+ views and counting."]
+    ],
+    works: [
+      ["These are my reels. Tap any card to watch it."],
+      ["Pick any reel and tap it. Each one has a story."],
+      ["Real estate, cars, cafés, retail... I've made reels for all of them."]
+    ],
+    ads: [
+      ["And these are static ads I designed."],
+      ["Not just video. I design static ads too."],
+      ["Static ads for real estate projects, designed by me."]
+    ],
+    outro: [
+      ["That's me. Want to work together? Hit Connect up there!"],
+      ["Thanks for scrolling all the way! Let's talk, hit Connect."],
+      ["Liked what you saw? Connect with me up top."]
+    ],
+    about: [
+      ["This is my story: from content creator to Social Media Manager."],
+      ["How it all started: content creation, then 45M+ views."],
+      ["A little about me. Grab a coffee."]
+    ],
+    skills: [
+      ["These are the skills I bring to the table."],
+      ["From the first idea to the final ad: these are my tools."],
+      ["Creative direction, media buying and more. All here."]
+    ],
+    experience: [
+      ["Here's where I've worked so far."],
+      ["My journey, job by job."],
+      ["Every role taught me something. Here they are."]
+    ],
+    projects: [
+      ["Real results: 1.5M+ views for Afandina Cars Showroom.", "And 500K+ views in one week for El Qady Auto."],
+      ["Numbers don't lie: 1.5M+ views for Afandina Cars Showroom."],
+      ["El Qady Auto: 500K+ views in just one week."]
+    ],
+    reels: [
+      ["My reels. Swipe through and tap one to watch it."],
+      ["Tap any reel to watch it. My favourite? The 16M+ one."],
+      ["Swipe through. Each reel was made to stop the scroll."]
+    ],
+    adsP: [
+      ["Static ads I designed. Take a look."],
+      ["Tap any design to see it bigger."],
+      ["Real estate ads, designed to sell."]
+    ],
+    credentials: [
+      ["My education, my mentors and the languages I speak."],
+      ["Where I learned, and who I learned from."]
+    ],
+    contact: [
+      ["Let's talk! Send me a message right here."],
+      ["Got a project? Tell me about it here."],
+      ["Drop me a message, I'd love to hear from you."]
+    ]
   };
-  var FAST = ["Hop! Wait, slow down!", "Easy, easy! Don't scroll so fast.", "Whoa! Slow down, you'll miss the good stuff."];
-  var DODGE = ["Whoa! You almost hit me!", "Hey, easy! That was close.", "Watch it! You nearly knocked me out."];
-  var POKE = ["Hi! Need anything? Connect is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see."];
+  var FAST = ["Hop! Wait, slow down!", "Easy, easy! Don't scroll so fast.", "Whoa! Slow down, you'll miss the good stuff.", "Hey hey, where are you running to?"];
+  var DODGE = ["Whoa! You almost hit me!", "Hey, easy! That was close.", "Watch it! You nearly knocked me out.", "Phew! Missed me by an inch."];
+  var POKE = ["Hi! Need anything? Connect is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see.", "Yes? I'm listening.", "Psst, the best part is further down."];
 
   /* where he stands for each moment (centre of the circle, as a share of the screen) */
-  var SPOT_D = { intro: [.72, .36], caseA: [.14, .44], stats: [.87, .6], top: [.83, .27], works: [.88, .5], ads: [.12, .3], outro: [.87, .22], dock: [-1, -1] };
-  var SPOT_M = { intro: [.78, .22], caseA: [.18, .22], stats: [.82, .9], top: [.8, .2], works: [.8, .19], ads: [.18, .17], outro: [.8, .15], dock: [-1, -1] };
+  var SPOT_D = { intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.88, .24], dock: [-1, -1] };
+  var SPOT_M = { intro: [.84, .2], caseA: [.84, .9], stats: [.84, .9], top: [.84, .2], works: [.84, .19], ads: [.84, .17], outro: [.84, .15], dock: [-1, -1] };
 
   /* ------------------------------------------------------------------ build */
   var el = document.createElement('button');
@@ -115,8 +184,8 @@
     return best ? 'p:' + best : 'dock';
   }
   function linesFor(b) {
-    if (b.indexOf('p:') === 0) { var id = b.slice(2); return LINES[id === 'ads' ? 'adsP' : id]; }
-    return LINES[b];
+    var set = b.indexOf('p:') === 0 ? LINES[b.slice(2) === 'ads' ? 'adsP' : b.slice(2)] : LINES[b];
+    return set ? pick(set) : null;
   }
 
   /* ------------------------------------------------------------------ motion */
@@ -139,44 +208,20 @@
     return list;
   }
 
-  /* ------------------------------------------------------------------ sounds (made on the fly, only after the visitor touches him) */
-  var AC = null, muted = false;
-  function audio() {
-    if (muted) return null;
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; }
-    return AC;
-  }
-  function tone(type, f0, f1, dur, vol, delay) {
-    var a = audio(); if (!a) return;
-    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .02);
-  }
-  var SND = {
-    pop: function () { tone('sine', 520, 980, .12, .14); },
-    boing: function () { tone('triangle', 180, 620, .22, .16); tone('triangle', 620, 240, .26, .12, .2); tone('sine', 900, 1400, .08, .08, .48); },
-    whoosh: function () { tone('sine', 900, 260, .22, .06); },
-    oops: function () { tone('square', 660, 440, .1, .05); tone('square', 440, 300, .14, .05, .12); }
-  };
-  var touched = false;                     // reactions only make a sound once the visitor has interacted with him
-
   /* one tap: a tip. Two quick taps: a funny reaction */
   var FUNNY = ["Oops! Double tap? I'm not an Instagram post!", "Hey! Two taps means you like me, right?", "Hahaha stop it, that tickles!", "Oops! Easy, I bruise easily.", "Did you just double tap my face? Bold move."];
   var tapTimer = 0, lastTap = 0;
   el.addEventListener('click', function () {
-    touched = true;
     var now = performance.now();
     if (now - lastTap < 380) {
       clearTimeout(tapTimer); lastTap = 0;
-      spinV += 40; sclV += 1.4;
-      SND.boing();
+      spinV += 24; sclV += .6;
       bub.classList.add('is-funny'); say(pick(FUNNY), 4, 'funny');
       return;
     }
     lastTap = now;
-    SND.pop(); sclV -= .5;
-    tapTimer = setTimeout(function () { spinV += 18; bub.classList.remove('is-funny'); say(pick(POKE), 2, 'poke'); }, 380);
+    sclV -= .3;
+    tapTimer = setTimeout(function () { spinV += 0; bub.classList.remove('is-funny'); say(pick(POKE), 2, 'poke'); }, 380);
   });
 
   function frame(now) {
@@ -191,8 +236,11 @@
       beatTag = b; queue = queue.filter(function (q) { return q.p > 1 || q.b === b; });
       if (cur && curP === 1 && curB !== b && typed >= cur.length) next();
       if (visible && b !== 'dock') {
-        var L = linesFor(b);
-        if (L && !sectionSeen[b]) { sectionSeen[b] = true; setTimeout(function (bb) { return function () { if (lastBeat === bb) say(L, 1, bb); }; }(b), RM ? 0 : 380); }
+        /* first visit: speak right away; coming back later: a different version, after a short pause */
+        if (!sectionSeen[b] || now - sectionSeen[b] > 20000) {
+          sectionSeen[b] = now;
+          setTimeout(function (bb) { return function () { if (lastBeat === bb) { var L = linesFor(bb); if (L) say(L, 1, bb); } }; }(b), RM ? 0 : 450);
+        }
       }
       if (!visible) { queue = []; next(); }
     }
@@ -204,8 +252,7 @@
     if (!RM && visible) {
       fastFrames = speed > (TOUCH ? 2.2 : 2.5) ? fastFrames + dt : 0;
       if (fastFrames > 200 && now - lastFastSay > 7000) {
-        lastFastSay = now; fastFrames = 0; spinV += 34; sclV -= .9;
-        if (touched) SND.whoosh();
+        lastFastSay = now; fastFrames = 0; spinV += 20; sclV -= .4;
         say(pick(FAST), 3, 'fast');
       }
     }
@@ -229,7 +276,7 @@
         dodge.x = (target.x > (hit.left + hit.right) / 2 ? 1 : -1) * R * .6;
         dodge.y = up * (Math.min(hit.height / 2, 220) + R * .8);
         dodgeUntil = now + 900;
-        if (now - lastDodgeSay > 6500) { lastDodgeSay = now; spinV += (dodge.x > 0 ? 1 : -1) * 18; sclV -= .6; if (touched) SND.oops(); say(pick(DODGE), 3, 'dodge'); }
+        if (now - lastDodgeSay > 6500) { lastDodgeSay = now; spinV += (dodge.x > 0 ? 1 : -1) * 8; sclV -= .3; say(pick(DODGE), 3, 'dodge'); }
       } else if (now > dodgeUntil) { dodge.x *= .92; dodge.y *= .92; }
       /* the cursor coming close: lean away a little */
       var mdx = target.x + dodge.x - mouse.x, mdy = target.y + dodge.y - mouse.y, md = Math.hypot(mdx, mdy);
@@ -238,15 +285,15 @@
     }
 
     var t = now / 1000;
-    var bob = RM ? 0 : Math.sin(t * 2.1) * 6, sway = RM ? 0 : Math.sin(t * 1.3) * 4;
+    var bob = RM ? 0 : Math.sin(t * 1.6) * 3, sway = 0;
     var tx = target.x + dodge.x + shy.x + sway, ty = target.y + dodge.y + shy.y + bob;
     if (pos.x < -100 || RM) { pos.x = tx; pos.y = ty; pos.vx = pos.vy = 0; }
-    pos.vx += (tx - pos.x) * .055; pos.vy += (ty - pos.y) * .055; pos.vx *= .8; pos.vy *= .8;
-    pos.x += pos.vx; pos.y += pos.vy;
+    var nx = lerp(pos.x, tx, .075), ny = lerp(pos.y, ty, .075);
+    pos.vx = nx - pos.x; pos.vy = ny - pos.y; pos.x = nx; pos.y = ny;
 
-    sclV += ((visible ? 1 : 0) - scl) * .12; sclV *= .74; scl += sclV; if (RM) scl = visible ? 1 : 0;
+    sclV += ((visible ? 1 : 0) - scl) * .1; sclV *= .7; scl += sclV; if (RM) scl = visible ? 1 : 0;
     spin += spinV; spinV *= .9; spin *= .93;
-    rot = lerp(rot, clamp(pos.vx * 1.4, -24, 24), .2);
+    rot = lerp(rot, clamp(pos.vx * .5, -8, 8), .12);
 
     speechTick(now);
     open = lerp(open, openT, .45);
