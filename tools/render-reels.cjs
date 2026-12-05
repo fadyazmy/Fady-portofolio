@@ -5,6 +5,7 @@ const src = fs.readFileSync(process.argv[2], 'utf8');
 const list = src.match(/const portfolioVideos = (\[[\s\S]*?\n\]);/)[1];
 const esc = src.match(/const escapeHtml = [^\n]*;/)[0];
 const fn = src.match(/function videoCardHtml\([\s\S]*?\n    }\n/)[0];
+if (process.argv[3] === '--json') { process.stdout.write(JSON.stringify(eval(list).filter(v => v && v.title && v.instagramUrl))); process.exit(0); }
 const code = `const portfolioVideos = ${list};\n${esc}\n${fn}\n` + `
 const featuredIndex = Math.max(0, portfolioVideos.findIndex(v => v && v.featured));
 let out = '';

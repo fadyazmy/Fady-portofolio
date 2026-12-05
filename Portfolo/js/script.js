@@ -25,51 +25,51 @@
 // ============================================================================
 const portfolioVideos = [
   {
-    thumbnail: '/images/thumbs/silversands-ora-thumbnail.webp',
+    thumbnail: '/images/thumbs/silversands-ora-real-estate-reel.webp',
     title: 'SILVERSANDS - ORA',
     instagramUrl: 'https://drive.google.com/file/d/1U5F3L5iDKaCdt8W6i939ggd9ydy9r6QR/view?usp=sharing'
   },
   {
-    thumbnail: '/images/thumbs/disney-land-thumbnail.webp',
+    thumbnail: '/images/thumbs/disney-land-campaign-reel.webp',
     title: 'THE DISNEY LAND CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/1vvT52OAPK_BOy-jZ2AAEYGQJkhnf65IM/view?usp=sharing'
   },
   {
-    thumbnail: '/images/thumbs/vea-ilcazar-thumbnail.webp',
+    thumbnail: '/images/thumbs/vea-ilcazar-real-estate-campaign-reel.webp',
     title: 'VEA ILCAZAR CAMPAIGN',
     views: 'Generated 114M+ EGP in Sales',
     highlight: '114M+',
     instagramUrl: 'https://drive.google.com/file/d/183al6ilHNVvtNeEE19igf3upLhnj_NpH/view?usp=drive_link'
   },
   {
-    thumbnail: '/images/thumbs/aurhanz-cafe-thumbnail.webp',
+    thumbnail: '/images/thumbs/aurhanz-cafe-reel.webp',
     title: 'AURHANZ CAFE',
     instagramUrl: 'https://drive.google.com/file/d/1KHnT2H8hjSlsY42zqiCh73UFp7ZHUXXf/view?usp=drive_link'
   },
   {
-    thumbnail: '/images/thumbs/working-shoots-thumbnail.webp',
+    thumbnail: '/images/thumbs/elkady-auto-working-shoots-reel.webp',
     title: 'WORKING SHOOTS WITH ELKADY AUTO',
     instagramUrl: 'https://drive.google.com/file/d/1Ekx8GwmYk9AVQoZU9sMpC2Zl7NzI3WqY/view?usp=sharing'
   },
   {
-    thumbnail: '/images/thumbs/tucson-n-line-thumbnail.webp',
+    thumbnail: '/images/thumbs/afandina-motors-tucson-n-line-2025-reel.webp',
     title: 'Tucson N Line 2025 - AFANDINA.MOTORS CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/12yg-RkmghL9U8rl3mRDQSOqBE_-PloBA/view?usp=sharing'
   },
   {
-    thumbnail: '/images/thumbs/el-kady-auto-thumbnail.webp',
+    thumbnail: '/images/thumbs/easy-with-elkady-auto-campaign-reel.webp',
     title: 'EASY WITH ELKADY AUTO CAMPAIGN',
     views: '500K+ Views in 1 Week',
     instagramUrl: 'https://www.instagram.com/reel/DZQVsHCFEOn/?psln=MXBvNDkzZmgxYWliag=='
   },
   {
-    thumbnail: '/images/thumbs/marq-gardens-thumbnail.webp',
+    thumbnail: '/images/thumbs/marq-gardens-real-estate-reel.webp',
     title: 'MARQ GARDENS',
     instagramUrl: 'https://drive.google.com/file/d/1C2ksSnD8Dl55xpAVmv109xByDvN6-QrF/view?usp=drive_link'   // any link works (opens in a new tab)
     // no "views" line: it is simply left out when not given
   },
   {
-    thumbnail: '/images/thumbs/reel-thumbnail.webp',
+    thumbnail: '/images/thumbs/the-dream-house-real-estate-reel.webp',
     title: 'THE DREAM HOUSE',
     views: '110K+ Views across platforms',
     featured: true,                          // the card that is centered (and badged "Featured") when the page loads
@@ -77,43 +77,43 @@ const portfolioVideos = [
     tag: 'Content Creation & Real Estate Ad'    // optional
   },
   {
-    thumbnail: '/images/thumbs/client-demands-thumbnail.webp',
+    thumbnail: '/images/thumbs/unreasonable-client-demands-reel.webp',
     title: 'UNREASONABLE CLIENT DEMANDS',
     views: '1.5M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DbTB1VdIQNO/'
   },
   {
-    thumbnail: '/images/thumbs/manager-message-thumbnail.webp',
+    thumbnail: '/images/thumbs/a-message-to-my-manager-reel.webp',
     title: 'A MESSAGE TO MY MANAGER',
     views: '16M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DWhAGaUE5x7/'
   },
   {
-    thumbnail: '/images/thumbs/senior-sales-thumbnail.webp',
+    thumbnail: '/images/thumbs/so-called-senior-sales-reel.webp',
     title: 'So called Senior Sales?',
     views: '50K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DXmDX8aiF9h/'
   },
   {
-    thumbnail: '/images/thumbs/christmas-2026-part2-thumbnail.webp',
+    thumbnail: '/images/thumbs/christmas-2026-part-2-reel.webp',
     title: 'CHRISTMAS 2026 PART 2',
     views: '170K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DSh6BePDsqt/'
   },
   {
-    thumbnail: '/images/thumbs/fully-finished-thumbnail.webp',
+    thumbnail: '/images/thumbs/mountain-view-1-1-campaign-reel.webp',
     title: 'Mountain view 1.1 Campaign',
     views: 'Generated 47M+ EGP in Sales',
     highlight: '47M+',                           // optional: the part of the line shown highlighted
     instagramUrl: 'https://drive.google.com/file/d/1ubluyo-F04PJtSy0If_oyBqNLrgGH4AI/view?usp=drive_link'   // any link works (opens in a new tab)
   },
   {
-    thumbnail: '/images/thumbs/alamein-city-towers-thumbnail.webp',
+    thumbnail: '/images/thumbs/alamein-city-towers-real-estate-reel.webp',
     title: 'ALAMEIN CITY TOWERS',
     instagramUrl: 'https://drive.google.com/file/d/1CW9O-CEyjLnuOu3tQNDvwSBlnIXB1pEl/view?usp=sharing'
   },
   {
-    thumbnail: '/images/thumbs/orin-traffic-thumbnail.webp',
+    thumbnail: '/images/thumbs/orin-store-traffic-campaign-reel.webp',
     title: 'ORIN STORE TRAFFIC CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/10_hqgNMw0irWJCiPEGvdHiWWwYRR59pB/view?usp=sharing'
   }
@@ -904,7 +904,7 @@ document.addEventListener('DOMContentLoaded', () => {
         '<div class="reel-card-inner">' +
           (isFeatured ? '<span class="reel-badge"><span class="status-dot"></span>Featured</span>' : '') +
           '<a class="reel-frame reel-link" href="' + escapeHtml(video.instagramUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Watch ' + title + ' on ' + platform + ' (opens in a new tab)">' +
-            '<img class="reel-thumb" src="' + escapeHtml(video.thumbnail) + '" width="1440" height="2560" alt="' + title + ' reel thumbnail" decoding="async" draggable="false">' +
+            '<img class="reel-thumb" src="' + escapeHtml(video.thumbnail) + '" width="1440" height="2560" alt="' + title + ', short-form reel by Fady Azmy" decoding="async" draggable="false">' +
             '<span class="reel-play" aria-hidden="true">' +
               '<span class="reel-play-ring"></span>' +
               '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11-6.86a1 1 0 0 0 0-1.7l-11-6.86A1 1 0 0 0 8 5.14z"/></svg>' +
