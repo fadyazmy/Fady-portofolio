@@ -406,7 +406,7 @@
     /* ------------------------------------------------------------------
        5. Counting numbers (the final text is always exactly the original text)
        ------------------------------------------------------------------ */
-    var counterSel = '.stat-pill-value, .badge-achievement, .project-metric-pill, .waveform-count, .stat-highlight, .timeline-item strong';
+    var counterSel = '.stat-pill-value, .badge-achievement, .project-metric-pill, .waveform-count, .stat-highlight';
     function wrapCounter(el) {
       if (el.__cnt) return;
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
