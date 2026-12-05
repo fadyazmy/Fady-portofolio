@@ -760,17 +760,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (a.classList.contains('back-to-top') && current()) {          // inside a page: just scroll up
         e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return;
       }
-      if (href === '#hero') { if (current()) { e.preventDefault(); window.location.href = '/'; } return; }
+      if (href === '#hero') { if (current()) { e.preventDefault(); if (R.fileMode) showHome(true); else window.location.href = '/'; } return; }
       if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;    // anything that is not a page of this site
       const parts = href.split('#');
       const route = R.match(parts[0] || '/');
       if (!route) return;
       // Each page is its own file with only its own content (better for Google and AI search),
       // so a link to another page is a normal page load. Only links within the same page are handled here.
-      if ((route.view || null) !== (current() || null)) return;
+      // The standalone file (opened from disk) still has every section, so it keeps swapping in place.
+      if (!R.fileMode && (route.view || null) !== (current() || null)) return;
       e.preventDefault();
       const anchor = a.hasAttribute('data-own-scroll') ? '' : (parts[1] || '');
-      if (route.view === null) { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (route.view === null) { if (current()) showHome(true); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
       if (current() === route.view) {
         if (anchor) { scrollToId(anchor); try { history.replaceState({ view: route.view }, '', R.urlFor(route.view, anchor)); } catch (_) {} }
         else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
