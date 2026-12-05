@@ -1,10 +1,10 @@
 /* ==========================================================================
-   CONTACT: told in the same language as the home page
-   - first screen: only "Let's Connect" with the Cairo location and live time
-   - scrolling: "Let's Connect" shrinks to the top and stays there; everything passes underneath it
-   - the channels are giant single lines of type that slide sideways with the scroll (like the home marquee);
-     the line being read lights up, the others stay outlined
-   - a pixel wipe, then "Send a Direct Email": a rolling title and plain lines to write on
+   CONTACT: the home-page style for the contact page
+   - "Let's Connect": letters drop in, live Cairo clock, rotating stamp; the header stays pinned at the top
+     and shrinks while the page scrolls under it
+   - contact channels become cards that start as a shuffled stack and are dealt into place as you scroll
+   - "Send a Direct Email": the card rises from the desk, its lines draw in one by one;
+     a paper plane takes off when the email is sent
    Every address, link and form field keeps working exactly as before (the form still posts to Formspree).
    ========================================================================== */
 (function () {
@@ -13,13 +13,12 @@
   if (!sec) return;
   var root = document.documentElement;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var HOVER = window.matchMedia && window.matchMedia('(hover: hover)').matches;
   var head = sec.querySelector('.section-header'), title = sec.querySelector('.section-title');
   if (!head || !title) return;
   sec.querySelectorAll('[data-reveal]').forEach(function (e) { e.removeAttribute('data-reveal'); });
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* ------------------------------------------------------------------ "Let's Connect" */
+  /* ------------------------------------------------------------------ title: one span per letter */
   var label = title.textContent.trim();
   title.setAttribute('aria-label', label);
   title.innerHTML = label.split(' ').map(function (w) {
@@ -27,9 +26,9 @@
   }).join('<span class="ct-sp" aria-hidden="true"> </span>');
   var headIn = document.createElement('div'); headIn.className = 'ct-head-in';
   while (head.firstChild) headIn.appendChild(head.firstChild);
-  var band = document.createElement('div'); band.className = 'ct-band'; band.setAttribute('aria-hidden', 'true');
-  head.appendChild(band); head.appendChild(headIn);
+  head.appendChild(headIn);
 
+  /* ------------------------------------------------------------------ live Cairo clock */
   var live = document.createElement('div');
   live.className = 'ct-live';
   live.innerHTML = '<span class="ct-dot" aria-hidden="true"></span><span>Cairo, Egypt</span><span class="ct-sep" aria-hidden="true">/</span><span>Local time <b class="ct-time">--:--</b></span>';
@@ -42,6 +41,7 @@
   }
   tick(); setInterval(tick, 15000);
 
+  /* ------------------------------------------------------------------ rotating stamp */
   var stamp = document.createElement('div');
   stamp.className = 'ct-stamp'; stamp.setAttribute('aria-hidden', 'true');
   stamp.innerHTML = '<svg viewBox="0 0 200 200"><defs><path id="ctCircle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>' +
@@ -49,63 +49,43 @@
     '<span class="ct-stamp-core"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></span>';
   headIn.appendChild(stamp);
 
-  /* ------------------------------------------------------------------ channels: giant single lines of type */
+  /* ------------------------------------------------------------------ channels become a deck of cards */
   var infoCol = sec.querySelector('.contact-info-col'), infoCard = sec.querySelector('.contact-details-card');
-  var infoTitle = infoCard ? infoCard.querySelector('.contact-card-title') : null;
-  var stage = document.createElement('div'); stage.className = 'ct-stage';
-  var lines = document.createElement('div'); lines.className = 'ct-lines';
+  var deck = document.createElement('div'); deck.className = 'ct-deck';
   var methods = [].slice.call(sec.querySelectorAll('.contact-method-item'));
   var socials = [].slice.call(sec.querySelectorAll('.social-btn'));
-  var n = 0;
-  function addLine(build) {
-    n++;
-    var row = document.createElement('div'); row.className = 'ct-line';
-    var track = document.createElement('div'); track.className = 'ct-track';
-    var k = document.createElement('span'); k.className = 'ct-k'; k.setAttribute('aria-hidden', 'true'); k.textContent = '0' + n;
-    track.appendChild(k); build(track);
-    row.appendChild(track); lines.appendChild(row);
-  }
-  methods.forEach(function (m) {
-    var lab = m.querySelector('.method-label'), val = m.querySelector('.method-value'), copy = m.querySelector('.copy-btn');
-    if (!val) return;
-    addLine(function (track) {
-      var tag = document.createElement('span'); tag.className = 'ct-tag'; tag.textContent = lab ? lab.textContent.trim() : '';
-      track.appendChild(tag);
-      val.classList.add('ct-v'); track.appendChild(val);
-      if (val.tagName === 'A') { var ar = document.createElement('span'); ar.className = 'ct-arrow'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = '↗'; val.appendChild(ar); }
-      if (copy) { copy.classList.add('ct-copy'); track.appendChild(copy); }
-    });
+  methods.concat(socials).forEach(function (el, i) {
+    el.classList.add('ct-card');
+    var f = document.createElement('span'); f.className = 'ct-fill'; f.setAttribute('aria-hidden', 'true'); el.insertBefore(f, el.firstChild);
+    var n = document.createElement('span'); n.className = 'ct-card-n'; n.setAttribute('aria-hidden', 'true'); n.textContent = '0' + (i + 1); el.appendChild(n);
+    if (el.querySelector('a[href^="mailto:"]')) el.classList.add('ct-card-main');
+    if (el.querySelector('a[href^="tel:"]')) el.classList.add('ct-card-phone');
+    deck.appendChild(el);
+    if (HOVER && !RM) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        el.style.setProperty('--tx', (y * -6).toFixed(2) + 'deg'); el.style.setProperty('--ty', (x * 8).toFixed(2) + 'deg');
+      });
+      el.addEventListener('pointerleave', function () { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+    }
   });
-  if (socials.length) addLine(function (track) {
-    var tag = document.createElement('span'); tag.className = 'ct-tag'; tag.textContent = 'Social'; track.appendChild(tag);
-    socials.forEach(function (s, i) {
-      var nm = (s.querySelector('span') || s).textContent.trim();
-      var a = document.createElement('a');
-      a.href = s.getAttribute('href'); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'ct-v';
-      a.setAttribute('aria-label', s.getAttribute('aria-label') || nm);
-      a.innerHTML = esc(nm) + '<span class="ct-arrow" aria-hidden="true">↗</span>';
-      if (i) { var dot = document.createElement('span'); dot.className = 'ct-dotsep'; dot.setAttribute('aria-hidden', 'true'); dot.textContent = '·'; track.appendChild(dot); }
-      track.appendChild(a);
-    });
-  });
-  if (infoTitle) { infoTitle.classList.add('ct-eyebrow'); stage.appendChild(infoTitle); }
-  stage.appendChild(lines);
-  if (infoCol) { infoCol.innerHTML = ''; infoCol.appendChild(stage); }
-  var rows = [].slice.call(lines.children);
+  var list = sec.querySelector('.contact-methods-list'), socialSec = sec.querySelector('.social-slots-section');
+  if (list) list.parentNode.insertBefore(deck, list);
+  if (list) list.remove();
+  if (socialSec) socialSec.remove();
+  var cards = [].slice.call(deck.children);
+  cards.forEach(function (c, i) { c.style.zIndex = String(cards.length - i); });
 
-  /* ------------------------------------------------------------------ the email form: plain lines to write on */
-  var formCol = sec.querySelector('.contact-form-col'), formCard = sec.querySelector('.contact-form-card');
-  var formTitle = formCard ? formCard.querySelector('.form-title') : null;
-  if (formTitle) {
-    var ft = formTitle.textContent.trim();
-    formTitle.setAttribute('aria-label', ft);
-    formTitle.innerHTML = '<span class="ct-ft"><span class="ct-ft-in" aria-hidden="true">' + esc(ft) + '</span><span class="ct-ft-ghost" aria-hidden="true">' + esc(ft) + '</span></span>';
-  }
+  /* form: base lines that draw in, focus lines */
+  var formCard = sec.querySelector('.contact-form-card');
   var groups = [].slice.call(sec.querySelectorAll('.form-group'));
   groups.forEach(function (g) {
-    var b = document.createElement('span'); b.className = 'ct-base'; b.setAttribute('aria-hidden', 'true'); g.appendChild(b);
-    var l = document.createElement('span'); l.className = 'ct-underline'; l.setAttribute('aria-hidden', 'true'); g.appendChild(l);
+    var b = document.createElement('span'); b.className = 'ct-base'; b.setAttribute('aria-hidden', 'true');
+    var l = document.createElement('span'); l.className = 'ct-underline'; l.setAttribute('aria-hidden', 'true');
+    var ctl = g.querySelector('.form-control');                    // the lines sit right under the field
+    if (ctl) { ctl.insertAdjacentElement('afterend', l); ctl.insertAdjacentElement('afterend', b); } else { g.appendChild(b); g.appendChild(l); }
   });
+  var email = deck.querySelector('a[href^="mailto:"]');
   sec.classList.add('ct-ready');
 
   /* ------------------------------------------------------------------ paper plane when the email is sent */
@@ -144,96 +124,78 @@
   gsap.registerPlugin(ST);
   sec.classList.add('ct-anim');
 
-  /* ------------------------------------------------------------------ pixel wipe (same as the home page) */
-  var px = document.createElement('canvas'); px.className = 'ct-pixels'; px.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(px);
-  var pctx = px.getContext('2d'), cells = [], COLS = 0, ROWS = 0, lastP = 0;
-  function pxSize() {
-    px.width = Math.round(window.innerWidth * DPR); px.height = Math.round(window.innerHeight * DPR);
-    var cs = (window.innerWidth < 760 ? 34 : 54) * DPR;
-    COLS = Math.ceil(px.width / cs); ROWS = Math.ceil(px.height / cs); cells = [];
-    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) cells.push({ x: x, y: y, k: Math.min(1, ((ROWS - 1 - y) / ROWS) * .55 + Math.random() * .45), g: Math.random() });
-    pxDraw(lastP);
+  /* ------------------------------------------------------------------ typing email */
+  var typing = 0;
+  function typeEmail() {
+    if (!email) return;
+    var full = email.getAttribute('href').replace(/^mailto:/, ''), i = 0;
+    email.setAttribute('aria-label', full);
+    clearInterval(typing);
+    email.textContent = ''; email.classList.add('ct-typing');
+    typing = setInterval(function () {
+      i++; email.textContent = full.slice(0, i);
+      if (i >= full.length) { clearInterval(typing); email.classList.remove('ct-typing'); }
+    }, 38);
   }
-  function pxDraw(p) {
-    lastP = p;
-    if (p <= .001) { px.style.display = 'none'; return; }
-    px.style.display = 'block';
-    var bg = getComputedStyle(document.body).getPropertyValue('--bg-primary').trim() || '#0a0d14';
-    var cw = px.width / COLS, ch = px.height / ROWS;
-    pctx.clearRect(0, 0, px.width, px.height);
-    for (var i = 0; i < cells.length; i++) {
-      var c = cells[i];
-      if (p >= c.k) { pctx.fillStyle = bg; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
-      else if (p > c.k - .07) { pctx.fillStyle = c.g > .5 ? 'rgba(0,229,153,.55)' : 'rgba(120,128,125,.6)'; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
-    }
-  }
-  pxSize(); window.addEventListener('resize', pxSize);
 
   /* ------------------------------------------------------------------ scroll story (rebuilt every time the page opens) */
   var parts = [];
-  function kill() { parts.forEach(function (p) { if (p.scrollTrigger) p.scrollTrigger.kill(); if (p.kill) p.kill(); }); parts = []; pxDraw(0); }
-  function setOn(i) { rows.forEach(function (r, k) { r.classList.toggle('is-on', k === i); }); }
-  var bandH = 0, openTl = null;
-  function build(opening) {
+  function kill() { parts.forEach(function (p) { if (p.scrollTrigger) p.scrollTrigger.kill(); if (p.kill) p.kill(); }); parts = []; }
+  var rnd = cards.map(function (c, i) { return { r: (i % 2 ? 1 : -1) * (5 + (i * 7) % 9), x: ((i * 37) % 30) - 15, y: ((i * 53) % 24) - 12 }; });
+  function build() {
     kill();
-    gsap.set([title, band].concat(rows.map(function (r) { return r.querySelector('.ct-track'); })), { clearProps: 'transform,opacity,visibility' });
-    var vh = window.innerHeight, vw = window.innerWidth, mob = vw <= 760;
+    var wide = window.innerWidth > 900;
     var chars = title.querySelectorAll('.ct-ch-in');
-
-    /* 1. opening: letters drop, the clock and stamp come in */
-    if (opening !== false) { if (openTl) openTl.kill(); openTl = gsap.timeline()
+    /* opening: letters drop, then clock and stamp */
+    parts.push(gsap.timeline()
       .fromTo(headIn.querySelector('.section-eyebrow'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out' }, 0)
       .fromTo(chars, { yPercent: 120, rotate: 8 }, { yPercent: 0, rotate: 0, duration: .9, stagger: .035, ease: 'back.out(1.6)' }, .1)
       .fromTo(headIn.querySelector('.section-rule'), { scaleX: 0 }, { scaleX: 1, duration: .8, ease: 'power3.inOut' }, .5)
       .fromTo(live, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out' }, .65)
-      .fromTo(stamp, { autoAlpha: 0, scale: .4, rotate: -120 }, { autoAlpha: 1, scale: 1, rotate: 0, duration: 1.1, ease: 'power3.out' }, .5); }
+      .fromTo(stamp, { autoAlpha: 0, scale: .4, rotate: -120 }, { autoAlpha: 1, scale: 1, rotate: 0, duration: 1.1, ease: 'power3.out' }, .5));
 
-    /* 2. "Let's Connect" travels to the top, shrinks and stays; the location and time tuck in under it */
-    var bar = 66, s = mob ? .52 : .4;
-    /* measured from the layout (not the screen), so a running animation can't throw it off */
-    var top0 = headIn.offsetTop + title.offsetTop, th = title.offsetHeight, liveTop = headIn.offsetTop + live.offsetTop, lh = live.offsetHeight;
-    var titleY = -top0 + 10;
-    var liveY = (10 + th * s + 8) - liveTop;
-    bandH = 10 + th * s + 8 + lh + 18;
-    var shrink = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: '+=' + Math.round(vh * .6), scrub: .5 } });
-    shrink.to(title, { y: titleY, scale: s, transformOrigin: '50% 0%', ease: 'none', duration: 1 }, 0)
-      .to(live, { y: liveY, scale: mob ? .9 : 1, ease: 'none', duration: 1 }, 0)
-      .to([headIn.querySelector('.section-eyebrow'), headIn.querySelector('.section-rule'), stamp], { autoAlpha: 0, duration: .4, ease: 'none' }, 0)
-      .fromTo(band, { autoAlpha: 0, height: bandH }, { autoAlpha: 1, height: bandH, duration: .6, ease: 'none' }, .4);
-    parts.push(shrink);
+    /* the header stays pinned at the top and shrinks as the page scrolls under it */
+    parts.push(gsap.fromTo(headIn, { scale: 1, y: 0 }, { scale: wide ? .46 : .6, y: 0, ease: 'none', transformOrigin: '50% 0%', immediateRender: false,
+      scrollTrigger: { trigger: sec, start: 'top top', end: '+=' + Math.round(window.innerHeight * .5), scrub: .5 } }));
+    parts.push(gsap.fromTo(head.querySelector('.ct-fade') || [live, stamp], { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false,
+      scrollTrigger: { trigger: sec, start: 'top top', end: '+=' + Math.round(window.innerHeight * .3), scrub: .5 } }));
 
-    /* 3. channels: giant single lines that slide sideways, one lights up at a time */
-    var avail = vw - (mob ? 32 : 120);
-    var tl = gsap.timeline({ scrollTrigger: { trigger: infoCol, start: 'top ' + Math.round(bar + bandH - 6), end: '+=' + Math.round(vh * (mob ? 2.2 : 2.4)), scrub: .7, pin: true, anticipatePin: 1,
-      onUpdate: function (st) {
-        var p = st.progress, idx = Math.min(rows.length - 1, Math.floor(Math.max(0, p - .12) / .78 * rows.length));
-        setOn(p < .08 ? -1 : idx);
-        pxDraw(p > .9 ? (p - .9) / .1 : 0);
-      },
-      onLeaveBack: function () { setOn(-1); pxDraw(0); } } });
-    if (infoTitle) tl.fromTo(infoTitle, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .08, ease: 'power3.out' }, 0);
-    rows.forEach(function (r, i) {
-      var track = r.querySelector('.ct-track');
-      var w = track.scrollWidth, over = Math.max(0, w - avail), dir = i % 2 ? 1 : -1, swing = vw * (mob ? .18 : .1);
-      tl.fromTo(track, { yPercent: 110 }, { yPercent: 0, duration: .08, ease: 'power3.out' }, .02 + i * .025);
-      tl.fromTo(track, { x: dir < 0 ? swing : -over - swing }, { x: dir < 0 ? -over - swing * .4 : swing * .4, duration: 1, ease: 'none' }, 0);
-    });
-    parts.push(tl);
-
-    /* 4. the pixels open onto "Send a Direct Email": rolling title, lines draw one by one */
-    parts.push(ST.create({ trigger: formCol, start: 'top bottom', end: 'top 40%', onUpdate: function (st) { pxDraw(1 - st.progress); }, onLeave: function () { pxDraw(0); } }));
-    var ftl = gsap.timeline({ scrollTrigger: { trigger: formCol, start: 'top 75%', end: mob ? 'top 5%' : 'top 15%', scrub: .6 } });
-    if (formTitle) {
-      ftl.fromTo(formTitle.querySelector('.ct-ft-in'), { yPercent: 110 }, { yPercent: 0, duration: .35, ease: 'power3.out' }, 0)
-         .fromTo(formTitle.querySelector('.ct-ft-ghost'), { yPercent: -110 }, { yPercent: 110, duration: .5, ease: 'power2.inOut' }, .05);
+    /* channels: a shuffled stack dealt into place */
+    var infoTitle = infoCard.querySelector('.contact-card-title');
+    gsap.set(cards, { clearProps: 'transform,opacity,visibility' });
+    if (wide) {
+      var stack = function (c, i) {
+        var d = deck.getBoundingClientRect(), r = c.getBoundingClientRect();
+        return { x: d.left + d.width / 2 - (r.left + r.width / 2) + rnd[i].x, y: d.top + d.height / 2 - (r.top + r.height / 2) + rnd[i].y };
+      };
+      var origin = cards.map(function (c, i) { return stack(c, i); });   // measured while the cards sit in their real places
+      var tl = gsap.timeline({ scrollTrigger: { trigger: infoCol, start: 'top 33%', end: '+=' + Math.round(window.innerHeight * 1.3), scrub: .7, pin: true, anticipatePin: 1 } });
+      tl.fromTo(infoTitle, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .3, ease: 'power3.out' }, 0);
+      cards.forEach(function (c, i) {
+        tl.fromTo(c, { x: origin[i].x, y: origin[i].y, rotate: rnd[i].r, scale: .86 },
+          { x: 0, y: 0, rotate: 0, scale: 1, duration: .55, ease: 'power3.inOut' }, .15 + i * .2);
+      });
+      tl.to({}, { duration: .25 });
+      parts.push(tl);
+    } else {
+      parts.push(gsap.fromTo(infoTitle, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, ease: 'power3.out', scrollTrigger: { trigger: infoTitle, start: 'top 92%', end: 'top 70%', scrub: .5 } }));
+      cards.forEach(function (c, i) {
+        parts.push(gsap.fromTo(c, { x: (i % 2 ? 1 : -1) * window.innerWidth * .55, rotate: (i % 2 ? 1 : -1) * 16, autoAlpha: 0 },
+          { x: 0, rotate: 0, autoAlpha: 1, ease: 'power2.out', scrollTrigger: { trigger: c, start: 'top 98%', end: 'top 68%', scrub: .5 } }));
+      });
     }
+
+    /* the email card rises from the desk, then its lines draw in one by one */
+    var ftl = gsap.timeline({ scrollTrigger: { trigger: formCard, start: 'top 96%', end: wide ? 'top 45%' : 'top 50%', scrub: .6 } });
+    ftl.fromTo(formCard, { rotateX: 62, y: 90, autoAlpha: .2 }, { rotateX: 0, y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out', transformOrigin: '50% 100%' }, 0)
+      .fromTo(formCard.querySelector('.form-title'), { yPercent: 80, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .4 }, .35);
     groups.forEach(function (g, i) {
-      ftl.fromTo(g.querySelector('.ct-base'), { scaleX: 0 }, { scaleX: 1, duration: .3, ease: 'none' }, .25 + i * .14)
-         .fromTo(g.querySelector('.form-label'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .2 }, .28 + i * .14);
+      ftl.fromTo(g.querySelector('.ct-base'), { scaleX: 0 }, { scaleX: 1, duration: .4, ease: 'none' }, .5 + i * .18)
+         .fromTo(g.querySelector('.form-label'), { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: .25 }, .55 + i * .18);
     });
-    if (btn) ftl.fromTo(btn, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .25, ease: 'power3.out' }, .3 + groups.length * .14);
+    if (btn) ftl.fromTo(btn, { scale: .85, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .3, ease: 'back.out(2)' }, .55 + groups.length * .18);
     parts.push(ftl);
+    parts.push(ST.create({ trigger: deck, start: 'top 75%', once: true, onEnter: typeEmail }));
     ST.refresh();
   }
 
@@ -249,16 +211,12 @@
   function check() {
     var v = visible();
     if (v && !showing) { showing = true; setTimeout(build, 40); }
-    else if (!v && showing) { showing = false; kill(); }
+    else if (!v && showing) { showing = false; kill(); gsap.set(cards.concat([formCard, headIn]), { clearProps: 'transform' }); }
   }
   var lastView = root.getAttribute('data-view');
   new MutationObserver(function () { var v = root.getAttribute('data-view'); if (v === lastView) return; lastView = v; setTimeout(check, 60); })
     .observe(root, { attributes: true, attributeFilter: ['data-view'] });
-  var rw = window.innerWidth, rT = 0;
-  window.addEventListener('resize', function () {
-    if (!showing || Math.abs(window.innerWidth - rw) < 40) return;
-    rw = window.innerWidth; clearTimeout(rT); rT = setTimeout(function () { build(false); }, 200);
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (showing) setTimeout(function () { build(false); }, 60); });
+  var rw = window.innerWidth;
+  window.addEventListener('resize', function () { if (showing && (rw > 900) !== (window.innerWidth > 900)) { rw = window.innerWidth; build(); } });
   check();
 })();
