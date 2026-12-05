@@ -8,7 +8,7 @@
   var root = document.documentElement;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TOUCH = window.matchMedia && window.matchMedia('(hover: none)').matches;
-  var SRC = '/images/hx/fady-cut.webp';
+  var SRC = '/images/hx/fady-azmy-portrait-cutout.webp';
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   var lastPick = new Map();

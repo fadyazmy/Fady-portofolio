@@ -1,12 +1,14 @@
 """Builds the 7 pages of the site from one shared body (tools/site-body.html).
 
-Each page keeps its own <head> (title, description, canonical, schema) and gets only
+Each page keeps its own <head>, with the title, description, canonical and schema from
+tools/seo.py written into it, and gets only
 its own content, so every address has unique content for Google and AI search engines.
 
 Edit tools/site-body.html (the full site body), then run:
     python3 tools/build_pages.py
 """
-import os, re, subprocess
+import html, json, os, re, subprocess
+import seo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'Portfolo')
@@ -60,13 +62,43 @@ def promote_title(html, section):
 ads_section = BODY[BODY.index('id="ads"'):]
 ADS = re.findall(r'<img[^>]*src="([^"]+)"', ads_section[:ads_section.index('</section>')])
 
+VIDEOS = json.loads(subprocess.run(['node', os.path.join(ROOT, 'tools', 'render-reels.cjs'), os.path.join(SITE, 'js', 'script.js'), '--json'],
+                                   check=True, capture_output=True, text=True).stdout)
+VIEW = {v[0]: k for k, v in seo.PAGES.items()}
+ONLY_ON = {'/js/exp.js': 'experience', '/js/ct.js': 'contact'}   # page scripts that do nothing elsewhere
+META_JS = json.dumps({k: {'path': v[1], 'title': v[2], 'desc': v[3], 'canonical': seo.SITE + v[1]} for k, v in seo.PAGES.items()})
+
+
+def set_head(head, view):
+    file, path, title, desc = seo.PAGES[view]
+    url, t, d = seo.SITE + path, html.escape(title), html.escape(desc)
+    def sub(pattern, repl):
+        nonlocal head
+        head, n = re.subn(pattern, lambda m: repl, head, count=1)
+        assert n == 1, (file, pattern)
+    sub(r'<title>.*?</title>', '<title>' + t + '</title>')
+    sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + d + '">')
+    sub(r'<meta name="keywords" content="[^"]*">', '<meta name="keywords" content="' + seo.KEYWORDS + '">')
+    sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="' + url + '">')
+    sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="' + url + '">')
+    sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="' + t + '">')
+    sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="' + d + '">')
+    sub(r'<meta name="twitter:title" content="[^"]*">', '<meta name="twitter:title" content="' + t + '">')
+    sub(r'<meta name="twitter:description" content="[^"]*">', '<meta name="twitter:description" content="' + d + '">')
+    if 'application/ld+json' not in head:   # pages that had no schema yet: add it after the Apple touch icon
+        head = head.replace('<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<script type="application/ld+json"></script>\n', 1)
+    sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + seo.schema(view, VIDEOS).replace('</', '<\\/') + '</script>')
+    sub(r'var META = \{.*?\};\n', 'var META = ' + META_JS + ';\n')
+    return head
+
+
 reels = subprocess.run(['node', os.path.join(ROOT, 'tools', 'render-reels.cjs'), os.path.join(SITE, 'js', 'script.js')],
                        check=True, capture_output=True, text=True).stdout
 reels = ''.join('              ' + line + '\n' for line in reels.splitlines())
 
 for name, keep in PAGES.items():
     path = os.path.join(SITE, name)
-    head = open(path, encoding='utf-8').read().split('<body>')[0]
+    head = set_head(open(path, encoding='utf-8').read().split('<body>')[0], VIEW[name])
     body = BODY
     body = remove_element(body, 'id="intro-splash"')          # the intro splash is switched off; it only cost a 250 KB image
     drop = list(HOME_ONLY) if keep else []
@@ -81,5 +113,14 @@ for name, keep in PAGES.items():
         body = body.replace('<div class="hx-ads-run" id="hx-ads-run">', '<div class="hx-ads-run" id="hx-ads-run" data-ads="' + ' '.join(ADS) + '">')
     if 'reels' in (keep or []):
         body = re.sub(r'(<div class="reel-track">\n).*?(\n\s*</div>)', lambda m: m.group(1) + reels.rstrip('\n') + m.group(2), body, count=1, flags=re.S)
+    for src, only in ONLY_ON.items():
+        if VIEW[name] != only:
+            body = re.sub(r'[ \t]*<script src="' + re.escape(src) + r'"></script>\n', '', body)
     open(path, 'w', encoding='utf-8').write(head + body)
     print('built', name, len(head + body), 'bytes')
+
+# sitemap: every page, with the date in tools/seo.py
+urls = ''.join('  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n' % (seo.SITE, v[1], seo.UPDATED) for v in seo.PAGES.values())
+open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
+print('built sitemap.xml')

@@ -548,3 +548,17 @@ html.site-locked #hero.fx-fin { min-height: 100vh; min-height: 100svh; padding: 
   #hero.fx-fin .hero-actions .btn { height: 56px; }
 }
 #hero.fx-fin .hero-title .fin-acc { color: var(--accent-primary); -webkit-text-fill-color: var(--accent-primary); }
+
+/* About page: questions & answers */
+.faq-block { max-width: 860px; margin: clamp(56px, 8vw, 96px) auto 0; }
+.faq-title { font-family: var(--font-heading); font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -.01em; margin: 0 0 22px; color: var(--text-primary); }
+.faq-list { display: grid; gap: 12px; }
+.faq-item { border: 1px solid var(--border-medium); border-radius: var(--radius-lg); background: var(--bg-glass); transition: border-color var(--transition-fast); }
+.faq-item[open], .faq-item:hover { border-color: var(--border-highlight); }
+.faq-item summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 22px; font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: var(--text-primary); }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; flex: none; font-size: 1.4rem; line-height: 1; color: var(--accent-primary); transition: transform var(--transition-fast); }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item summary:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; border-radius: var(--radius-lg); }
+.faq-item p { margin: 0; padding: 0 22px 20px; color: var(--text-secondary); line-height: 1.7; }
+.faq-item a { color: var(--accent-primary); }
