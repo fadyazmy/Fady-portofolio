@@ -59,7 +59,7 @@
     var U = {}; ['R', 'T', 'S', 'D', 'V', 'M'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     var scale = 1;
     function size() {
-      scale = Math.min(DPR, 1.5) * (window.innerWidth > 1600 ? .8 : 1);
+      scale = TOUCH ? Math.min(DPR, 1.5) * .6 : Math.min(DPR, 1.5) * (window.innerWidth > 1600 ? .8 : 1);
       cv.width = Math.round(window.innerWidth * scale); cv.height = Math.round(window.innerHeight * scale);
       gl.viewport(0, 0, cv.width, cv.height);
     }
@@ -83,7 +83,7 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     if (RM) { draw(t0); window.addEventListener('scroll', function () { draw(performance.now()); }, { passive: true }); window.addEventListener('resize', function () { draw(performance.now()); }); new MutationObserver(function () { draw(performance.now()); }).observe(root, { attributes: true }); }
-    else { (function loop(now) { if (!document.hidden) draw(now); requestAnimationFrame(loop); })(t0); }
+    else { var odd = false; (function loop(now) { odd = !odd; if (!document.hidden && (!TOUCH || odd)) draw(now); requestAnimationFrame(loop); })(t0); }
     return { back: back };
   })();
 
@@ -136,7 +136,7 @@
   var adsRun = document.getElementById('hx-ads-run');
   var adImgs = [].slice.call(document.querySelectorAll('#ads img')).map(function (im) { return im.getAttribute('src'); }).filter(Boolean);
   if (adImgs.length && adsRun) {
-    var html = adImgs.map(function (s) { return '<img src="' + esc(s) + '" alt="" loading="lazy">'; }).join('');
+    var html = adImgs.map(function (s) { return '<img src="' + esc(s) + '" alt="" width="800" height="1000" decoding="async" draggable="false">'; }).join('');
     adsRun.innerHTML = html + html;
   } else if (adsRun) { adsRun.closest('.hx-ads').style.display = 'none'; }
 
@@ -191,11 +191,13 @@
   pin.addEventListener('touchstart', pointer, { passive: true });
   pin.addEventListener('touchmove', pointer, { passive: true });
 
+  var stageOn = true, quiet = 0;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { stageOn = es[0].isIntersecting; }).observe(stage);
   var revealOn = true, lensX = 0, lensY = 0, t0 = performance.now(), hintGone = false, haloSpin = 0, lastSY = window.pageYOffset;
   var hint = document.getElementById('hx-hint');
   function frame(now) {
     requestAnimationFrame(frame);
-    if (document.hidden || !onHome()) return;
+    if (document.hidden || !onHome() || !stageOn) return;
     if (!W || !H || W !== Math.round(pin.clientWidth * DPR)) { size(); if (!W || !H) return; }
     var t = (now - t0) / 1000, F = face();
     /* the face stays clean; only the thin glass ring around the head moves, and it turns a little more while the page scrolls */
@@ -216,6 +218,8 @@
     if (!revealOn || !alt.complete || !alt.naturalWidth) return;
     /* the reveal only follows a real cursor or finger: nothing covers the face on its own */
     var live = P.has && now - P.lastMove < (TOUCH ? 700 : 5000);
+    quiet = live ? 0 : quiet + 1;
+    if (quiet > 90) return;                                     // the mask has fully faded: nothing left to draw
     var px0 = P.x, py0 = P.y;
     P.vx += (P.tx - P.x) * .16; P.vy += (P.ty - P.y) * .16; P.vx *= .68; P.vy *= .68; P.x += P.vx; P.y += P.vy;
     mx.globalCompositeOperation = 'destination-out'; mx.fillStyle = 'rgba(0,0,0,' + (live ? .055 : .09) + ')'; mx.fillRect(0, 0, W, H);
@@ -295,6 +299,7 @@
   }
   var gsap = window.gsap, ST = window.ScrollTrigger;
   gsap.registerPlugin(ST);
+  ST.config({ ignoreMobileResize: true });
   var sig = hxRoot.querySelector('#hx-sig path'), sigLen = sig.getTotalLength();
   sig.style.strokeDasharray = sigLen; sig.style.strokeDashoffset = sigLen;
   var rows = [].slice.call(hxRoot.querySelectorAll('.hx-row'));
@@ -336,7 +341,7 @@
       defaults: { ease: 'power3.out' },
       scrollTrigger: { trigger: feat, start: 'top top', end: '+=230%', scrub: .8, pin: fpin, anticipatePin: 1 }
     });
-    ST.create({ trigger: feat, start: 'top bottom', end: 'top 25%', onUpdate: function (self) { pxDraw(1 - self.progress); }, onLeave: function () { pxDraw(0); } });
+    ST.create({ trigger: feat, start: 'top bottom', end: 'top 25%', onUpdate: function (self) { if (self.progress > 0) pxDraw(1 - self.progress); }, onLeave: function () { pxDraw(0); } });
     gsap.set(feat.querySelectorAll('.hx-stack-l'), { yPercent: 105 });
     gsap.set(feat.querySelectorAll('.hx-ghost'), { yPercent: -105 });
     gsap.set(feat.querySelector('.hx-eyebrow'), { autoAlpha: 0 });
@@ -372,19 +377,26 @@
     var works = document.getElementById('hx-works'), wpin = works.querySelector('.hx-pin');
     var cards = [].slice.call(track.children), bar = document.getElementById('hx-progress');
     function dist() { return Math.max(0, track.scrollWidth - window.innerWidth); }
+    /* card centres are measured once (on refresh); while scrolling only the track position is read */
+    var centres = [], base = 0;
+    function measure() {
+      var x = +gsap.getProperty(track, 'x') || 0;
+      base = track.getBoundingClientRect().left - x;
+      centres = cards.map(function (cd) { return cd.offsetLeft + cd.offsetWidth / 2; });
+    }
     function turn() {
-      var cx = window.innerWidth / 2;
-      cards.forEach(function (cd) {
-        var r = cd.getBoundingClientRect(), d = (r.left + r.width / 2 - cx) / window.innerWidth;
-        var a = clamp(d, -1, 1);
+      if (!centres.length) measure();
+      var vw = window.innerWidth, cx = vw / 2, x = +gsap.getProperty(track, 'x') || 0;
+      for (var k = 0; k < cards.length; k++) {
+        var a = clamp((base + x + centres[k] - cx) / vw, -1, 1), cd = cards[k];
         cd.style.transform = 'rotateY(' + (-a * (mob ? 18 : 38)).toFixed(2) + 'deg) translateZ(' + (-Math.abs(a) * (mob ? 120 : 220)).toFixed(1) + 'px) translateY(' + (Math.abs(a) * 30).toFixed(1) + 'px)';
         cd.style.opacity = (1 - Math.abs(a) * .45).toFixed(3);
-      });
+      }
     }
     window.__hxST.works = gsap.to(track, {
       x: function () { return -dist(); }, ease: 'none',
       scrollTrigger: { trigger: works, start: 'top top', end: function () { return '+=' + Math.max(window.innerHeight, dist()); }, scrub: .7, pin: wpin, anticipatePin: 1, invalidateOnRefresh: true,
-        onUpdate: function (self) { bar.style.transform = 'scaleX(' + self.progress.toFixed(4) + ')'; turn(); }, onRefresh: turn }
+        onUpdate: function (self) { bar.style.transform = 'scaleX(' + self.progress.toFixed(4) + ')'; turn(); }, onRefresh: function () { measure(); turn(); } }
     }).scrollTrigger;
     turn();
     return function () { pxDraw(0); };
@@ -397,7 +409,11 @@
     if (h === wasHome && v === wasView) return;
     wasHome = h; wasView = v;
     clearTimeout(refreshT);
-    refreshT = setTimeout(function () { size(); ST.refresh(); if (!onHome()) pxDraw(0); }, 60);
+    refreshT = setTimeout(function () {
+      size(); ST.refresh();
+      var sp = window.__hxST && window.__hxST.stage ? window.__hxST.stage.progress : 0;   // redraw the wipe for where the page really is
+      pxDraw(onHome() && sp > .86 && sp < 1 ? (sp - .86) / .14 : 0);
+    }, 60);
   }).observe(root, { attributes: true, attributeFilter: ['class', 'data-view'] });
   window.addEventListener('load', function () { ST.refresh(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ST.refresh(); });

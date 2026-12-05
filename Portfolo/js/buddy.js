@@ -187,7 +187,7 @@
   /* ------------------------------------------------------------------ motion */
   var R = 0;                                   // circle radius (px)
   var pos = { x: -200, y: -200, vx: 0, vy: 0 }, scl = 0, sclV = 0, rot = 0, spin = 0, spinV = 0;
-  var dodge = { x: 0, y: 0 }, dodgeUntil = 0, lastDodgeSay = 0, lastFastSay = 0, fastFrames = 0;
+  var obsTick = 0, dodge = { x: 0, y: 0 }, dodgeUntil = 0, lastDodgeSay = 0, lastFastSay = 0, fastFrames = 0;
   var speed = 0, lastY = window.pageYOffset, prevRects = new Map(), shy = { x: 0, y: 0 }, mouse = { x: -999, y: -999 };
   if (!TOUCH) window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
 
@@ -256,7 +256,7 @@
     /* something about to hit him */
     var target = spotFor(b);
     if (!RM && visible) {
-      var obs = obstacles(b), hit = null;
+      var obs = (++obsTick % 4 === 0) ? obstacles(b) : [], hit = null;   // checked every 4th frame
       for (var i = 0; i < obs.length; i++) {
         var r = obs[i].getBoundingClientRect(), prev = prevRects.get(obs[i]);
         prevRects.set(obs[i], r);

@@ -169,7 +169,9 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
 .hx-ads-run { display: flex; gap: 22px; width: max-content; animation: hxRun 38s linear infinite; }
 .hx-ads-run img { height: clamp(200px, 30vh, 320px); width: auto; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 @keyframes hxRun { to { transform: translateX(-50%); } }
-.hx-ads:hover .hx-ads-run { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .hx-ads:hover .hx-ads-run { animation-play-state: paused; } }
+.hx-ads-run { will-change: transform; backface-visibility: hidden; }
+.hx-ads-run img { aspect-ratio: 4 / 5; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 
 /* the old hero becomes the closing block on the home page */
 html.site-locked #hero { background: transparent; }
@@ -517,3 +519,6 @@ html.xp-intro-on, html.xp-intro-on body { overflow: hidden; }
 }
 html.hx-rm .ct-dot, html.hx-rm .ct-stamp-core svg { animation: none; }
 html.hx-rm .ct-ready .section-header { position: relative; top: auto; }
+
+/* ---------- smoother reels carousel: the frosted blur is kept only on the card in front (it is invisible behind the dark page anyway) ---------- */
+.reel-card:not(.is-active), .reel-carousel.is-dragging .reel-card { -webkit-backdrop-filter: none; backdrop-filter: none; }

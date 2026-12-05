@@ -25,51 +25,51 @@
 // ============================================================================
 const portfolioVideos = [
   {
-    thumbnail: '/images/silversands-ora-thumbnail.webp',
+    thumbnail: '/images/thumbs/silversands-ora-thumbnail.webp',
     title: 'SILVERSANDS - ORA',
     instagramUrl: 'https://drive.google.com/file/d/1U5F3L5iDKaCdt8W6i939ggd9ydy9r6QR/view?usp=sharing'
   },
   {
-    thumbnail: '/images/disney-land-thumbnail.webp',
+    thumbnail: '/images/thumbs/disney-land-thumbnail.webp',
     title: 'THE DISNEY LAND CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/1vvT52OAPK_BOy-jZ2AAEYGQJkhnf65IM/view?usp=sharing'
   },
   {
-    thumbnail: '/images/vea-ilcazar-thumbnail.webp',
+    thumbnail: '/images/thumbs/vea-ilcazar-thumbnail.webp',
     title: 'VEA ILCAZAR CAMPAIGN',
     views: 'Generated 114M+ EGP in Sales',
     highlight: '114M+',
     instagramUrl: 'https://drive.google.com/file/d/183al6ilHNVvtNeEE19igf3upLhnj_NpH/view?usp=drive_link'
   },
   {
-    thumbnail: '/images/aurhanz-cafe-thumbnail.webp',
+    thumbnail: '/images/thumbs/aurhanz-cafe-thumbnail.webp',
     title: 'AURHANZ CAFE',
     instagramUrl: 'https://drive.google.com/file/d/1KHnT2H8hjSlsY42zqiCh73UFp7ZHUXXf/view?usp=drive_link'
   },
   {
-    thumbnail: '/images/working-shoots-thumbnail.webp',
+    thumbnail: '/images/thumbs/working-shoots-thumbnail.webp',
     title: 'WORKING SHOOTS WITH ELKADY AUTO',
     instagramUrl: 'https://drive.google.com/file/d/1Ekx8GwmYk9AVQoZU9sMpC2Zl7NzI3WqY/view?usp=sharing'
   },
   {
-    thumbnail: '/images/tucson-n-line-thumbnail.webp',
+    thumbnail: '/images/thumbs/tucson-n-line-thumbnail.webp',
     title: 'Tucson N Line 2025 - AFANDINA.MOTORS CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/12yg-RkmghL9U8rl3mRDQSOqBE_-PloBA/view?usp=sharing'
   },
   {
-    thumbnail: '/images/el-kady-auto-thumbnail.webp',
+    thumbnail: '/images/thumbs/el-kady-auto-thumbnail.webp',
     title: 'EASY WITH ELKADY AUTO CAMPAIGN',
     views: '500K+ Views in 1 Week',
     instagramUrl: 'https://www.instagram.com/reel/DZQVsHCFEOn/?psln=MXBvNDkzZmgxYWliag=='
   },
   {
-    thumbnail: '/images/marq-gardens-thumbnail.webp',
+    thumbnail: '/images/thumbs/marq-gardens-thumbnail.webp',
     title: 'MARQ GARDENS',
     instagramUrl: 'https://drive.google.com/file/d/1C2ksSnD8Dl55xpAVmv109xByDvN6-QrF/view?usp=drive_link'   // any link works (opens in a new tab)
     // no "views" line: it is simply left out when not given
   },
   {
-    thumbnail: '/images/reel-thumbnail.webp',
+    thumbnail: '/images/thumbs/reel-thumbnail.webp',
     title: 'THE DREAM HOUSE',
     views: '110K+ Views across platforms',
     featured: true,                          // the card that is centered (and badged "Featured") when the page loads
@@ -77,49 +77,49 @@ const portfolioVideos = [
     tag: 'Content Creation & Real Estate Ad'    // optional
   },
   {
-    thumbnail: '/images/client-demands-thumbnail.webp',
+    thumbnail: '/images/thumbs/client-demands-thumbnail.webp',
     title: 'UNREASONABLE CLIENT DEMANDS',
     views: '1.5M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DbTB1VdIQNO/'
   },
   {
-    thumbnail: '/images/manager-message-thumbnail.webp',
+    thumbnail: '/images/thumbs/manager-message-thumbnail.webp',
     title: 'A MESSAGE TO MY MANAGER',
     views: '16M+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DWhAGaUE5x7/'
   },
   {
-    thumbnail: '/images/senior-sales-thumbnail.webp',
+    thumbnail: '/images/thumbs/senior-sales-thumbnail.webp',
     title: 'So called Senior Sales?',
     views: '50K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DXmDX8aiF9h/'
   },
   {
-    thumbnail: '/images/christmas-2026-part2-thumbnail.webp',
+    thumbnail: '/images/thumbs/christmas-2026-part2-thumbnail.webp',
     title: 'CHRISTMAS 2026 PART 2',
     views: '170K+ Views across platforms',
     instagramUrl: 'https://www.instagram.com/reel/DSh6BePDsqt/'
   },
   {
-    thumbnail: '/images/fully-finished-thumbnail.webp',
+    thumbnail: '/images/thumbs/fully-finished-thumbnail.webp',
     title: 'Mountain view 1.1 Campaign',
     views: 'Generated 47M+ EGP in Sales',
     highlight: '47M+',                           // optional: the part of the line shown highlighted
     instagramUrl: 'https://drive.google.com/file/d/1ubluyo-F04PJtSy0If_oyBqNLrgGH4AI/view?usp=drive_link'   // any link works (opens in a new tab)
   },
   {
-    thumbnail: '/images/alamein-city-towers-thumbnail.webp',
+    thumbnail: '/images/thumbs/alamein-city-towers-thumbnail.webp',
     title: 'ALAMEIN CITY TOWERS',
     instagramUrl: 'https://drive.google.com/file/d/1CW9O-CEyjLnuOu3tQNDvwSBlnIXB1pEl/view?usp=sharing'
   },
   {
-    thumbnail: '/images/orin-traffic-thumbnail.webp',
+    thumbnail: '/images/thumbs/orin-traffic-thumbnail.webp',
     title: 'ORIN STORE TRAFFIC CAMPAIGN',
     instagramUrl: 'https://drive.google.com/file/d/10_hqgNMw0irWJCiPEGvdHiWWwYRR59pB/view?usp=sharing'
   }
   // Example — a second video (remove the // marks and put a comma after the block above):
   // {
-  //   thumbnail: '/images/second-reel-thumbnail.webp',
+  //   thumbnail: '/images/thumbs/second-reel-thumbnail.webp',
   //   title: 'AFANDINA CARS SHOWROOM',
   //   views: '1.2M Views across platforms',
   //   instagramUrl: 'https://www.instagram.com/reel/XXXXXXXXXXX/',
@@ -1086,6 +1086,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let startActive = 0;
     let dragging = false;
     let samples = [];
+    let dragRaf = 0, dragF = 0;
 
     stage.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1114,7 +1115,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (f > lastIndex) f = lastIndex + (f - lastIndex) * 0.35;
       samples.push({ x: e.clientX, t: performance.now() });
       if (samples.length > 6) samples.shift();
-      layout(f);
+      dragF = f;
+      if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; layout(dragF); });
     });
 
     function endDrag(e) {
@@ -1124,6 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       dragging = false;
       root.classList.remove('is-dragging');
       try { stage.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
       if (wasDragging) {
         const m = metrics();
         const dx = e.clientX - startX;
