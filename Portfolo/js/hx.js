@@ -10,6 +10,13 @@
   var root = document.documentElement;
   var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (RM) root.classList.add('hx-rm');
+  (function () {
+    var h = document.getElementById('hero'); if (!h) return; h.classList.add('fx-fin');
+    if (!RM) return;                                          /* no letter animation: colour the surname directly */
+    var t = h.querySelector('.hero-title'); if (!t || t.querySelector('.bt-word')) return;
+    var m = /^(\s*\S+\s+)(\S+)(\s*)$/.exec(t.textContent); if (!m) return;
+    t.textContent = m[1]; var s = document.createElement('span'); s.className = 'fin-acc'; s.textContent = m[2]; t.appendChild(s);
+  })();   /* finale styling applies with or without motion */
   var TOUCH = window.matchMedia && window.matchMedia('(hover: none)').matches;
   var DPR = Math.min(window.devicePixelRatio || 1, 1.75);
   var hxRoot = document.getElementById('hx-root');
@@ -58,9 +65,15 @@
     var lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
     var U = {}; ['R', 'T', 'S', 'D', 'V', 'M'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     var scale = 1;
+    var lastW = 0, lastH = 0;
+    function tallest() { return Math.max(window.innerHeight, document.documentElement.clientHeight, TOUCH ? (window.screen && screen.height) || 0 : 0); }
     function size() {
-      scale = TOUCH ? Math.min(DPR, 1.5) * .6 : Math.min(DPR, 1.5) * (window.innerWidth > 1600 ? .8 : 1);
-      cv.width = Math.round(window.innerWidth * scale); cv.height = Math.round(window.innerHeight * scale);
+      var w = window.innerWidth, h = tallest();
+      if (w === lastW && h <= lastH) return;          /* the mobile address bar only changes the height: keep the canvas as it is */
+      lastW = w; lastH = Math.max(h, w === lastW ? lastH : 0);
+      scale = TOUCH ? Math.min(DPR, 1.5) * .6 : Math.min(DPR, 1.5) * (w > 1600 ? .8 : 1);
+      cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+      cv.style.height = h + 'px';
       gl.viewport(0, 0, cv.width, cv.height);
     }
     size(); window.addEventListener('resize', size);
@@ -245,8 +258,12 @@
   var px = document.createElement('canvas'); px.className = 'hx-pixels'; px.setAttribute('aria-hidden', 'true');
   hxRoot.appendChild(px);
   var pctx = px.getContext('2d'), cells = [], COLS = 0, ROWS = 0;
+  var pxW = 0, pxH = 0;
   function pxSize() {
-    px.width = Math.round(window.innerWidth * DPR); px.height = Math.round(window.innerHeight * DPR);
+    var w = window.innerWidth, h = Math.max(window.innerHeight, TOUCH ? (window.screen && screen.height) || 0 : 0);
+    if (w === pxW && h <= pxH) return;                /* height-only change (address bar): keep the grid */
+    pxW = w; pxH = h;
+    px.width = Math.round(w * DPR); px.height = Math.round(h * DPR); px.style.height = h + 'px';
     var cs = (window.innerWidth < 760 ? 34 : 54) * DPR;
     COLS = Math.ceil(px.width / cs); ROWS = Math.ceil(px.height / cs); cells = [];
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
@@ -401,6 +418,46 @@
     turn();
     return function () { pxDraw(0); };
   });
+
+  /* ------------------------------------------------------------------ finale: name, role, bio and buttons at the end of the home page */
+  (function finale() {
+    var hero = document.getElementById('hero');
+    if (!hero) return;
+    hero.classList.add('fx-fin');
+    var role = hero.querySelector('.hero-role'), loc = hero.querySelector('.hero-location'), intro = hero.querySelector('.hero-intro'), acts = hero.querySelector('.hero-actions');
+    [role, loc, intro, acts].forEach(function (e) { if (e) e.removeAttribute('data-reveal'); });
+    /* the bio lights up word by word as you read down */
+    var words = [];
+    if (intro) {
+      var walker = document.createTreeWalker(intro, NodeFilter.SHOW_TEXT), nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        node.nodeValue.replace(/\s+/g, ' ').split(/(\s)/).forEach(function (part) {
+          if (!part) return;
+          if (part === ' ') { frag.appendChild(document.createTextNode(' ')); return; }
+          var s = document.createElement('span'); s.className = 'fw'; s.textContent = part; frag.appendChild(s); words.push(s);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+    var vis = hero.querySelector('.bt-visual') || hero.querySelector('.hero-title');
+    gsap.fromTo(vis, { scale: .82, transformOrigin: '50% 50%' }, { scale: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top bottom', end: 'top 25%', scrub: .6 } });
+    if (role) gsap.fromTo(role, { autoAlpha: 0, y: 30, letterSpacing: '.18em' }, { autoAlpha: 1, y: 0, letterSpacing: '0em', duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: role, start: 'top 88%', toggleActions: 'play none none reverse' } });
+    if (loc) gsap.fromTo(loc, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .7, delay: .15, ease: 'power3.out', scrollTrigger: { trigger: loc, start: 'top 90%', toggleActions: 'play none none reverse' } });
+    if (words.length) {
+      var lastLit = -1;
+      var light = function (p) {                     /* words light up in reading order as the page scrolls */
+        var N = words.length, head = p * (N + 10);
+        if (Math.abs(head - lastLit) < .05) return; lastLit = head;
+        for (var k = 0; k < N; k++) words[k].style.opacity = (.14 + .86 * clamp((head - k) / 10, 0, 1)).toFixed(3);
+      };
+      light(0);
+      ST.create({ trigger: intro, start: 'top 82%', end: function () { var e = intro.getBoundingClientRect().bottom + window.pageYOffset - window.innerHeight * .6; return Math.min(e, ST.maxScroll(window) - 40); },
+        invalidateOnRefresh: true, onUpdate: function (self) { light(self.progress); }, onRefresh: function (self) { light(self.progress); } });   /* fully lit before the page ends */
+    }
+    if (acts) gsap.fromTo(acts.children, { autoAlpha: 0, y: 34, scale: .9 }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, stagger: .1, ease: 'back.out(1.7)', scrollTrigger: { trigger: acts, start: 'top 92%', toggleActions: 'play none none reverse' } });
+  })();
 
   /* the story only exists on the home address: re-measure whenever the page view changes */
   var refreshT, wasHome = onHome(), wasView = root.getAttribute('data-view');

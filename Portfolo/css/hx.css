@@ -7,7 +7,7 @@
 html, body { overflow-x: clip; }
 
 /* ---------- 3D contour background (every page) ---------- */
-.hx-bgfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; }
+.hx-bgfx { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; display: block; }
 .hx-backdrop { position: fixed; inset: 0; z-index: -2; background: var(--hx-bg); opacity: 0; pointer-events: none; }
 /* let the texture show through the solid page bands without changing their colour */
 .about-section, .experience-section, .credentials-section { background-color: color-mix(in srgb, var(--bg-secondary) 74%, transparent) !important; }
@@ -109,7 +109,7 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
 @keyframes hxLine { 0% { transform: scaleY(0) } 50% { transform: scaleY(1) } 100% { transform: scaleY(1); opacity: 0 } }
 
 /* ---------- pixel wipe ---------- */
-.hx-pixels { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; pointer-events: none; display: none; }
+.hx-pixels { position: fixed; left: 0; top: 0; z-index: 50; width: 100%; height: 100vh; pointer-events: none; display: none; }
 
 /* ---------- case study ---------- */
 .hx-feature .hx-pin { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 90px clamp(16px, 4vw, 60px) 40px; }
@@ -522,3 +522,29 @@ html.hx-rm .ct-ready .section-header { position: relative; top: auto; }
 
 /* ---------- smoother reels carousel: the frosted blur is kept only on the card in front (it is invisible behind the dark page anyway) ---------- */
 .reel-card:not(.is-active), .reel-carousel.is-dragging .reel-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ==========================================================================
+   FINALE: name, role, bio and buttons at the end of the home page
+   ========================================================================== */
+html.site-locked #hero.fx-fin { min-height: 100vh; min-height: 100svh; padding: clamp(90px, 14vh, 150px) 0 clamp(70px, 12vh, 130px); }
+#hero.fx-fin .hero-content { max-width: 1120px; margin: 0 auto; }
+#hero.fx-fin .hero-title { font: 400 clamp(84px, 17.5vw, 270px)/.88 Anton, var(--font-heading), sans-serif; letter-spacing: .005em; margin: 0 0 .16em; }
+#hero.fx-fin .hero-title .bt-visual { display: inline-block; will-change: transform; }
+#hero.fx-fin .hero-title .bt-word:last-child { color: var(--accent-primary); }
+#hero.fx-fin .hero-role { font: italic 400 clamp(32px, 4.6vw, 68px)/1.05 'Instrument Serif', Georgia, serif; color: var(--text-primary); letter-spacing: 0; margin: 0 0 18px; }
+#hero.fx-fin .hero-location { width: auto; display: inline-flex; gap: 8px; margin: 0 auto clamp(26px, 5vh, 48px); padding: 9px 16px; border: 1px solid var(--border-medium); border-radius: 99px; font: 600 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--text-secondary); background: color-mix(in srgb, var(--bg-primary) 70%, transparent); }
+#hero.fx-fin .hero-intro { max-width: 1000px; margin: 0 auto clamp(30px, 6vh, 56px); font: 500 clamp(19px, 2.05vw, 30px)/1.5 var(--font-heading), sans-serif; letter-spacing: -.01em; color: var(--text-primary); text-align: center; }
+#hero.fx-fin .hero-intro .fw { display: inline; }
+#hero.fx-fin .hero-actions { gap: 14px; }
+#hero.fx-fin .hero-actions .btn { height: 62px; padding: 0 34px; border-radius: 99px; font: 800 14px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+#hero.fx-fin .hero-actions .btn-primary { box-shadow: 0 14px 40px -10px var(--accent-glow); }
+#hero.fx-fin .hero-actions .btn svg { transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+#hero.fx-fin .hero-actions .btn:hover svg { transform: translateX(5px); }
+#hero.fx-fin .hero-link-subtle { opacity: 1; transform: none; display: inline-flex; align-items: center; gap: 8px; height: 62px; padding: 0 10px; font: 700 13px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-primary); }
+#hero.fx-fin .hero-link-subtle:hover { color: var(--text-primary); }
+@media (max-width: 760px) {
+  #hero.fx-fin .hero-title { font-size: clamp(76px, 22vw, 120px); }
+  #hero.fx-fin .hero-intro { font-size: 18px; line-height: 1.55; }
+  #hero.fx-fin .hero-actions .btn { height: 56px; }
+}
+#hero.fx-fin .hero-title .fin-acc { color: var(--accent-primary); -webkit-text-fill-color: var(--accent-primary); }

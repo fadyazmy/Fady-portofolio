@@ -103,8 +103,8 @@
   var POKE = ["Hi! Need anything? Contact is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see.", "Yes? I'm listening.", "Psst, the best part is further down."];
 
   /* where he stands for each moment (centre of the circle, as a share of the screen) */
-  var SPOT_D = { intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.88, .24], dock: [-1, -1] };
-  var SPOT_M = { intro: [.84, .2], caseA: [.84, .9], stats: [.84, .9], top: [.84, .2], works: [.84, .19], ads: [.84, .17], outro: [.84, .15], dock: [-1, -1] };
+  var SPOT_D = { intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.9, .84], dock: [-1, -1] };
+  var SPOT_M = { intro: [.84, .2], caseA: [.84, .9], stats: [.84, .9], top: [.84, .2], works: [.84, .19], ads: [.84, .17], outro: [.84, .92], dock: [-1, -1] };
 
   /* ------------------------------------------------------------------ build */
   var el = document.createElement('button');
