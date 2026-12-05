@@ -132,6 +132,9 @@
   window.addEventListener('popstate', function () { if (hxRoot.classList.contains('menu-open')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hxRoot.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
 
+  /* the story below lives only on the home page (each page is its own file) */
+  if (!document.getElementById('hx-stage')) return;
+
   /* ------------------------------------------------------------------ work gallery + ads strip (from the site's own data) */
   var track = document.getElementById('hx-track');
   var vids = (typeof portfolioVideos !== 'undefined' && Array.isArray(portfolioVideos)) ? portfolioVideos.filter(Boolean) : [];
@@ -148,6 +151,7 @@
   });
   var adsRun = document.getElementById('hx-ads-run');
   var adImgs = [].slice.call(document.querySelectorAll('#ads img')).map(function (im) { return im.getAttribute('src'); }).filter(Boolean);
+  if (!adImgs.length && adsRun && adsRun.getAttribute('data-ads')) adImgs = adsRun.getAttribute('data-ads').split(' ').filter(Boolean);   /* home: list written by tools/build_pages.py */
   if (adImgs.length && adsRun) {
     var html = adImgs.map(function (s) { return '<img src="' + esc(s) + '" alt="" width="800" height="1000" decoding="async" draggable="false">'; }).join('');
     adsRun.innerHTML = html + html;
