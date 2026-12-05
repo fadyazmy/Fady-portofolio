@@ -409,3 +409,71 @@ html.xp-intro-on, html.xp-intro-on body { overflow: hidden; }
   .xpi-now { font-size: 18px; padding-left: 8px; }
   .xpi-track li:last-child span { left: auto; right: -8px; transform: none; text-align: right; }
 }
+
+/* ==========================================================================
+   CONTACT (works with the light and dark themes)
+   ========================================================================== */
+.ct-ready .section-header { position: relative; margin-bottom: clamp(40px, 7vh, 80px); }
+.ct-ready .section-title { font: 400 clamp(64px, 12.5vw, 196px)/.86 Anton, var(--font-heading), sans-serif; text-transform: uppercase; letter-spacing: .005em; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .22em; }
+.ct-word { display: inline-flex; }
+.ct-sp { display: none; }
+.ct-ch { display: inline-block; overflow: hidden; padding-bottom: .04em; }
+.ct-ch-in { display: inline-block; transform-origin: 0 100%; }
+.ct-word:last-child .ct-ch-in { color: var(--accent-primary); }
+.ct-live { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; margin-top: 22px; padding: 9px 16px; border: 1px solid var(--border-medium); border-radius: 99px; font: 600 12px/1 Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--text-secondary); background: color-mix(in srgb, var(--bg-primary) 70%, transparent); }
+.ct-live b { color: var(--text-primary); font-weight: 700; letter-spacing: .04em; }
+.ct-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-primary); animation: xpPulse 1.8s infinite; }
+.ct-sep { color: var(--border-medium); }
+.ct-stamp { position: absolute; right: max(0px, calc(50% - 620px)); top: -10px; width: clamp(110px, 12vw, 170px); aspect-ratio: 1; color: var(--accent-primary); pointer-events: none; }
+.ct-stamp svg { width: 100%; height: 100%; overflow: visible; }
+.ct-stamp text { font: 700 12px/1 Inter, sans-serif; letter-spacing: 1px; fill: currentColor; }
+.ct-stamp-core { position: absolute; inset: 30%; display: grid; place-items: center; border-radius: 50%; background: var(--accent-primary); color: #03140d; box-shadow: 0 0 30px var(--accent-glow); }
+.ct-stamp-core svg { width: 46%; height: 46%; animation: ctBob 1.6s ease-in-out infinite; }
+@keyframes ctBob { 50% { transform: translateY(16%); } }
+
+.ct-ready .contact-details-card, .ct-ready .contact-form-card { position: relative; overflow: hidden; border-radius: 24px; background: color-mix(in srgb, var(--bg-tertiary) 86%, transparent); border: 1px solid var(--border-subtle); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: clamp(26px, 3.2vw, 46px); box-shadow: 0 30px 80px -30px rgba(0,0,0,.35); }
+.ct-ready .contact-form-card { border-color: var(--border-highlight); }
+.ct-ready .contact-card-title, .ct-ready .form-title { font: 400 clamp(30px, 3vw, 44px)/1 Anton, var(--font-heading), sans-serif; text-transform: uppercase; letter-spacing: .01em; margin-bottom: .6rem; }
+
+/* contact rows: big values, a green fill wipes in on hover */
+.ct-ready .contact-methods-list { display: flex; flex-direction: column; gap: 0; margin-top: 1.4rem; }
+.ct-ready .contact-method-item { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 16px; padding: 18px 14px; margin: 0 -14px; border: 0; border-bottom: 1px solid var(--border-medium); border-radius: 14px; background: transparent; transition: color .35s; }
+.ct-ready .contact-method-item:hover { transform: none; background: transparent; }
+.ct-fill { position: absolute; inset: 0; z-index: -1; background: var(--accent-primary); transform: scaleX(0); transform-origin: left; transition: transform .55s cubic-bezier(.7,0,.2,1); }
+.ct-ready .contact-method-item:hover .ct-fill, .ct-ready .contact-method-item:focus-within .ct-fill { transform: scaleX(1); }
+.ct-ready .contact-method-item:hover, .ct-ready .contact-method-item:hover * { color: #03140d !important; }
+.ct-ready .contact-method-item:hover .method-icon { background: rgba(3,20,13,.12); border-color: transparent; }
+.ct-ready .method-value { font: 800 clamp(17px, 1.55vw, 23px)/1.2 var(--font-heading), sans-serif; color: var(--text-primary); overflow-wrap: anywhere; }
+.ct-ready .method-label { font: 600 10px/1 Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: block; }
+.ct-ready .copy-btn { margin-left: auto; }
+.ct-typing::after { content: ""; display: inline-block; width: 2px; height: .9em; margin-left: 2px; vertical-align: -2px; background: currentColor; animation: ctCaret .7s steps(1) infinite; }
+@keyframes ctCaret { 50% { opacity: 0; } }
+
+.ct-ready .social-btn { position: relative; overflow: hidden; isolation: isolate; border-radius: 99px; transition: color .35s, border-color .35s; }
+.ct-ready .social-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent-primary); transform: translateY(101%); transition: transform .45s cubic-bezier(.7,0,.2,1); }
+.ct-ready .social-btn:hover::before { transform: none; }
+.ct-ready .social-btn:hover { color: #03140d; border-color: var(--accent-primary); transform: none; }
+
+/* form: borderless fields with a green line that draws on focus */
+.ct-ready .form-group { position: relative; }
+.ct-ready .form-control { background: transparent; border: 0; border-bottom: 1px solid var(--border-medium); border-radius: 0; padding: 12px 2px; font-size: 16px; box-shadow: none; }
+.ct-ready .form-control:focus { background: transparent; box-shadow: none; outline: none; border-color: var(--border-medium); }
+.ct-underline { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent-primary); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.7,0,.2,1); pointer-events: none; }
+.ct-ready .form-group .ct-underline { top: auto; }
+.ct-ready .form-group:focus-within .ct-underline { transform: scaleX(1); }
+.ct-ready .form-label { font: 600 10.5px/1 Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); transition: color .3s; }
+.ct-ready .form-group:focus-within .form-label { color: var(--accent-primary); }
+.ct-ready .submit-btn { height: 62px; border-radius: 14px; font: 800 14px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; position: relative; overflow: hidden; }
+.ct-ready .submit-btn svg { transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.ct-ready .submit-btn:hover svg { transform: translate(4px, -4px) rotate(-8deg); }
+.ct-plane { position: fixed; z-index: 70; color: var(--accent-primary); pointer-events: none; filter: drop-shadow(0 0 10px var(--accent-glow)); }
+.ct-spark { position: fixed; z-index: 70; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-primary); pointer-events: none; }
+
+@media (max-width: 760px) {
+  .ct-stamp { width: 76px; top: -8px; right: -4px; }
+  .ct-live { font-size: 10.5px; letter-spacing: .06em; }
+  .ct-ready .contact-method-item { padding: 16px 10px; margin: 0 -10px; gap: 12px; }
+  .ct-ready .contact-details-card, .ct-ready .contact-form-card { padding: 22px 18px; }
+  .ct-ready .method-value { font-size: 15.5px; }
+}
+html.hx-rm .ct-dot, html.hx-rm .ct-stamp-core svg { animation: none; }

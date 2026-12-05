@@ -58,9 +58,9 @@
       ["Static ads for real estate projects, designed by me."]
     ],
     outro: [
-      ["That's me. Want to work together? Hit Connect up there!"],
-      ["Thanks for scrolling all the way! Let's talk, hit Connect."],
-      ["Liked what you saw? Connect with me up top."]
+      ["That's me. Want to work together? Hit Contact up there!"],
+      ["Thanks for scrolling all the way! Let's talk, hit Contact."],
+      ["Liked what you saw? Hit Contact up top."]
     ],
     about: [
       ["This is my story: from content creator to Social Media Manager."],
@@ -92,10 +92,6 @@
       ["Tap any design to see it bigger."],
       ["Real estate ads, designed to sell."]
     ],
-    credentials: [
-      ["My education, my mentors and the languages I speak."],
-      ["Where I learned, and who I learned from."]
-    ],
     contact: [
       ["Let's talk! Send me a message right here."],
       ["Got a project? Tell me about it here."],
@@ -104,7 +100,7 @@
   };
   var FAST = ["Hop! Wait, slow down!", "Easy, easy! Don't scroll so fast.", "Whoa! Slow down, you'll miss the good stuff.", "Hey hey, where are you running to?"];
   var DODGE = ["Whoa! You almost hit me!", "Hey, easy! That was close.", "Watch it! You nearly knocked me out.", "Phew! Missed me by an inch."];
-  var POKE = ["Hi! Need anything? Connect is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see.", "Yes? I'm listening.", "Psst, the best part is further down."];
+  var POKE = ["Hi! Need anything? Contact is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see.", "Yes? I'm listening.", "Psst, the best part is further down."];
 
   /* where he stands for each moment (centre of the circle, as a share of the screen) */
   var SPOT_D = { intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.88, .24], dock: [-1, -1] };

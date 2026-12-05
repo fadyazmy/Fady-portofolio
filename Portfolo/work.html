@@ -60,7 +60,7 @@
       var LEGACY = { work: 'work', reels: 'work', ads: 'work', about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', results: 'projects', contact: 'contact', credentials: 'contact' };
       var INNER = { reels: 1, ads: 1, credentials: 1 };            // section ids that live inside a page
       var fileMode = window.location.protocol === 'file:';          // opened from disk: fall back to #hash routing
-      var META = {"home": {"path": "/", "title": "Fady Azmy | Social Media Manager", "desc": "Explore Fady Azmy's portfolio in e-commerce, Shopify optimization, Meta Ads, performance marketing, conversion tracking, and short-form content production.", "canonical": "https://fadyazmy.com/"}, "about": {"path": "/about", "title": "About Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy started as a content creator, generated 45 million+ views over 3 years, and now works across media buying, e-commerce operations and social media management in Cairo, Egypt.", "canonical": "https://fadyazmy.com/about"}, "skills": {"path": "/skills", "title": "Skills | Fady Azmy - Creative Direction & Media Buying", "desc": "Fady Azmy's skills: funnel-driven content, short-form video production, CapCut, Premiere Pro and AI creative tools, paid social strategy, campaign structuring and creative testing.", "canonical": "https://fadyazmy.com/skills"}, "experience": {"path": "/experience", "title": "Experience | Fady Azmy - Social Media Manager & Media Buyer", "desc": "Fady Azmy's work history: e-commerce media buyer for the men's fashion brand Orin in Cairo, plus social media management and content creation roles, with responsibilities and key contributions.", "canonical": "https://fadyazmy.com/experience"}, "projects": {"path": "/results", "title": "Results & Case Studies | Fady Azmy", "desc": "Case studies and performance highlights by Fady Azmy, including short-form content that generated 1.5M+ views for Afandina Cars Showroom, and work for El Qady Auto and real estate developers.", "canonical": "https://fadyazmy.com/results"}, "work": {"path": "/work", "title": "Reels & Static Ads Design | Fady Azmy", "desc": "Short-form reels and real-estate static ad designs by Fady Azmy, created for performance campaigns.", "canonical": "https://fadyazmy.com/work"}, "contact": {"path": "/contact", "title": "Contact Fady Azmy | Social Media Manager", "desc": "Contact Fady Azmy in Cairo, Egypt by email, phone, LinkedIn or Instagram, or send a direct message. His education and professional training are listed here too.", "canonical": "https://fadyazmy.com/contact"}};
+      var META = {"home": {"path": "/", "title": "Fady Azmy | Social Media Manager", "desc": "Explore Fady Azmy's portfolio in e-commerce, Shopify optimization, Meta Ads, performance marketing, conversion tracking, and short-form content production.", "canonical": "https://fadyazmy.com/"}, "about": {"path": "/about", "title": "About Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy started as a content creator, generated 45 million+ views over 3 years, and now works across media buying, e-commerce operations and social media management in Cairo, Egypt.", "canonical": "https://fadyazmy.com/about"}, "skills": {"path": "/skills", "title": "Skills | Fady Azmy - Creative Direction & Media Buying", "desc": "Fady Azmy's skills: funnel-driven content, short-form video production, CapCut, Premiere Pro and AI creative tools, paid social strategy, campaign structuring and creative testing.", "canonical": "https://fadyazmy.com/skills"}, "experience": {"path": "/experience", "title": "Experience | Fady Azmy - Social Media Manager & Media Buyer", "desc": "Fady Azmy's work history: e-commerce media buyer for the men's fashion brand Orin in Cairo, plus social media management and content creation roles, with responsibilities and key contributions.", "canonical": "https://fadyazmy.com/experience"}, "projects": {"path": "/results", "title": "Results & Case Studies | Fady Azmy", "desc": "Case studies and performance highlights by Fady Azmy, including short-form content that generated 1.5M+ views for Afandina Cars Showroom, and work for El Qady Auto and real estate developers.", "canonical": "https://fadyazmy.com/results"}, "work": {"path": "/work", "title": "Reels & Static Ads Design | Fady Azmy", "desc": "Short-form reels and real-estate static ad designs by Fady Azmy, created for performance campaigns.", "canonical": "https://fadyazmy.com/work"}, "contact": {"path": "/contact", "title": "Contact Fady Azmy | Social Media Manager", "desc": "Contact Fady Azmy in Cairo, Egypt by email, phone, LinkedIn or Instagram, or send a direct message.", "canonical": "https://fadyazmy.com/contact"}};
       function norm(p) { p = p.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); if (p.length > 1) p = p.replace(/\/+$/, ''); return p || '/'; }
       function match(p) { p = norm(p); if (p === '/') return { view: null }; return PAGES[p] ? { view: PAGES[p] } : null; }
       function viewFromLocation() {
@@ -207,7 +207,7 @@
           <button type="button" class="hx-icon-btn hx-theme" aria-label="Switch between light and dark mode">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
           </button>
-          <a href="/contact" class="hx-cta"><span class="hx-roll"><span>Connect</span><span aria-hidden="true">Connect</span></span></a>
+          <a href="/contact" class="hx-cta"><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a>
           <button type="button" class="hx-icon-btn hx-burger" id="hx-burger" aria-label="Open menu" aria-expanded="false" aria-controls="hx-menu"><i></i><i></i></button>
         </div>
       </div>
@@ -1052,105 +1052,6 @@
     <!-- ==============================================
          EDUCATION, TRAINING & LANGUAGES
          ============================================== -->
-    <section class="section credentials-section" id="credentials">
-      <div class="container">
-        
-        <div class="credentials-grid">
-          
-          <!-- Education Card -->
-          <div class="credential-box" data-reveal>
-            <div class="credential-box-header">
-              <span class="credential-eyebrow">Academic Background</span>
-              <h3 class="credential-title">Education</h3>
-            </div>
-            <div class="education-content">
-              <div class="education-degree-badge">
-                <span class="degree-icon">🎓</span>
-                <div>
-                  <h4 class="degree-name">Bachelor's Degree in Accounting</h4>
-                  <p class="institution-name">Future Academy — Cairo, Egypt</p>
-                </div>
-              </div>
-              <div class="education-meta-row">
-                <div class="meta-item">
-                  <span class="meta-label">Duration</span>
-                  <span class="meta-value">October 2021 – June 2025</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">GPA</span>
-                  <span class="meta-value">3.0 / 4.0</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Grade</span>
-                  <span class="meta-value">Grade B</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Professional Development Card -->
-          <div class="credential-box" data-reveal>
-            <div class="credential-box-header">
-              <span class="credential-eyebrow">Industry Mentorship</span>
-              <h3 class="credential-title">Professional Development</h3>
-            </div>
-            <div class="training-content">
-              <p class="training-intro">
-                Engaged in rigorous professional training and continuous mentorship under seasoned industry practitioners:
-              </p>
-              <div class="mentors-list">
-                <div class="mentor-item">
-                  <div class="mentor-avatar">HE</div>
-                  <div class="mentor-info">
-                    <span class="mentor-name">Hossam ElOmda</span>
-                    <span class="mentor-role">Industry Specialist &amp; Marketing Mentor</span>
-                  </div>
-                </div>
-                <div class="mentor-item">
-                  <div class="mentor-avatar">MK</div>
-                  <div class="mentor-info">
-                    <span class="mentor-name">Mohamed Kotb</span>
-                    <span class="mentor-role">Industry Specialist &amp; Marketing Mentor</span>
-                  </div>
-                </div>
-                <div class="mentor-item">
-                  <div class="mentor-avatar">AH</div>
-                  <div class="mentor-info">
-                    <span class="mentor-name">Ahmed Helal</span>
-                    <span class="mentor-role">Industry Specialist &amp; Marketing Mentor</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Languages Card -->
-          <div class="credential-box" data-reveal>
-            <div class="credential-box-header">
-              <span class="credential-eyebrow">Communication</span>
-              <h3 class="credential-title">Languages</h3>
-            </div>
-            <div class="languages-content">
-              <div class="language-item">
-                <div class="language-info">
-                  <span class="language-name">Arabic</span>
-                  <span class="language-badge native-badge">Native</span>
-                </div>
-              </div>
-
-              <div class="language-item">
-                <div class="language-info">
-                  <span class="language-name">English</span>
-                  <span class="language-badge good-badge">Good Working Proficiency</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </section>
 
 <!-- ==============================================
          CONTACT SECTION (LET'S CONNECT)
@@ -1441,5 +1342,6 @@
   <script src="/js/hx.js"></script>
   <script src="/js/buddy.js"></script>
   <script src="/js/exp.js"></script>
+  <script src="/js/ct.js"></script>
 </body>
 </html>
