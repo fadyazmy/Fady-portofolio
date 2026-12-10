@@ -224,6 +224,21 @@
         <div class="hx-ads-head"><p class="hx-eyebrow">Static Ads Design</p><a href="/work#ads" class="hx-link"><span class="hx-roll"><span>See the designs</span><span aria-hidden="true">See the designs</span></span></a></div>
         <div class="hx-ads-strip" aria-hidden="true"><div class="hx-ads-run" id="hx-ads-run"></div></div>
       </section>
+
+      <!-- Websites on home: shows ONE site, the card marked data-featured in the Websites section on /work (or the first one).
+           tools/build_pages.py copies it in here; nothing to edit in this block when you add a site. -->
+      <section class="hx-sites" aria-label="Websites I built">
+        <div class="hx-sites-head">
+          <p class="hx-eyebrow">Web Portfolio</p>
+          <h2 class="hx-works-title">Websites<br>I built</h2>
+        </div>
+        <div class="hx-sites-feature" id="hx-sites-feature"></div>
+        <div class="hx-sites-cta">
+          <a href="/work#sites" class="hx-sites-all"><span class="hx-roll"><span>View all websites</span><span aria-hidden="true">View all websites</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+          </a>
+        </div>
+      </section>
     </div>
 
     
@@ -991,7 +1006,7 @@
          WEBSITES I BUILT
          To add a website: copy one <article class="site-card"> block and change the link, the two screenshots
          (images/sites/…-desktop.webp 1200px wide, …-mobile.webp 520px wide), the number, name, type, text and tags.
-         Cards alternate sides by themselves.
+         Cards alternate sides by themselves. The home page shows only the card with data-featured (or the first card).
          ============================================== -->
     <section class="section sites-section" id="sites">
       <div class="container">
@@ -1007,7 +1022,7 @@
 
         <div class="sites-list">
 
-          <article class="site-card" data-reveal>
+          <article class="site-card" data-reveal data-featured>
             <a class="site-stage" href="https://www.rymss-tech.com/" target="_blank" rel="noopener" aria-label="Open the Rymss Tech website in a new tab">
               <span class="site-browser">
                 <span class="site-bar" aria-hidden="true"><i></i><i></i><i></i><span class="site-url">rymss-tech.com</span><span class="site-live">Live</span></span>

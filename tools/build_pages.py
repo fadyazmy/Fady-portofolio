@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'Portfolo')
 BODY = open(os.path.join(ROOT, 'tools', 'site-body.html'), encoding='utf-8').read()
 
-HOME_ONLY = ['id="hx-stage"', 'id="hx-feature"', 'id="hx-numbers"', 'id="hx-works"', 'class="hx-ads"', 'id="hero"']
+HOME_ONLY = ['id="hx-stage"', 'id="hx-feature"', 'id="hx-numbers"', 'id="hx-works"', 'class="hx-ads"', 'class="hx-sites"', 'id="hero"']
 SECTIONS = ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'sites', 'contact']
 PAGES = {  # file -> sections it keeps (None = home)
     'index.html': None,
@@ -59,6 +59,16 @@ def promote_title(html, section):
     return html[:a] + '<h1' + h.group(1) + '>' + h.group(2) + '</h1>' + html[b:]
 
 
+def featured_site():
+    """The website card shown on home: the one marked data-featured in the Websites section, else the first."""
+    sec = BODY[BODY.index('id="sites"'):]
+    sec = sec[:sec.index('</section>')]
+    cards = re.findall(r'[ \t]*<article class="site-card"[^>]*>.*?</article>', sec, re.S)
+    card = next((c for c in cards if 'data-featured' in c.split('>', 1)[0]), cards[0])
+    return re.sub(r'<article class="site-card"[^>]*>', '<article class="site-card">', card).strip()
+
+
+FEATURED_SITE = featured_site()
 ads_section = BODY[BODY.index('id="ads"'):]
 ADS = re.findall(r'<img[^>]*src="([^"]+)"', ads_section[:ads_section.index('</section>')])
 
@@ -111,6 +121,8 @@ for name, keep in PAGES.items():
         body = promote_title(body, keep[0])
     else:  # home: the ads strip shows the static ads, which now live only on /work
         body = body.replace('<div class="hx-ads-run" id="hx-ads-run">', '<div class="hx-ads-run" id="hx-ads-run" data-ads="' + ' '.join(ADS) + '">')
+        body = body.replace('<div class="hx-sites-feature" id="hx-sites-feature"></div>',
+                            '<div class="hx-sites-feature" id="hx-sites-feature">\n          ' + FEATURED_SITE + '\n        </div>')
     if 'reels' in (keep or []):
         body = re.sub(r'(<div class="reel-track">\n).*?(\n\s*</div>)', lambda m: m.group(1) + reels.rstrip('\n') + m.group(2), body, count=1, flags=re.S)
     for src, only in ONLY_ON.items():
