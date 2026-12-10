@@ -157,6 +157,21 @@
     adsRun.innerHTML = html + html;
   } else if (adsRun) { adsRun.closest('.hx-ads').style.display = 'none'; }
 
+  /* websites on home: the featured card is written in by tools/build_pages.py; the standalone file copies it from #sites */
+  var sitesBox = document.getElementById('hx-sites-feature');
+  if (sitesBox && !sitesBox.querySelector('.site-card')) {
+    var srcCard = document.querySelector('#sites .site-card[data-featured]') || document.querySelector('#sites .site-card');
+    if (srcCard) { var cl = srcCard.cloneNode(true); cl.removeAttribute('data-reveal'); cl.removeAttribute('data-featured'); cl.classList.remove('revealed', 'gsap-reveal'); cl.removeAttribute('style'); sitesBox.appendChild(cl); }
+    else sitesBox.closest('.hx-sites').style.display = 'none';
+  }
+  if (sitesBox) {
+    var sitesSec = sitesBox.closest('.hx-sites');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) sitesSec.classList.add('is-in'); else if (e.boundingClientRect.top > 0) sitesSec.classList.remove('is-in'); });
+    }, { rootMargin: '0px 0px -18% 0px' }).observe(sitesSec);
+    else sitesSec.classList.add('is-in');
+  }
+
   /* ------------------------------------------------------------------ portrait: halo, reveal mask */
   var stage = document.getElementById('hx-stage'), pin = stage.querySelector('.hx-pin');
   var photo = document.getElementById('hx-photo'), lens = document.getElementById('hx-lens'), halo = document.querySelector('#hx-face .hx-halo');

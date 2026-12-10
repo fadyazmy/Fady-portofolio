@@ -57,6 +57,11 @@
       ["Not just video. I design static ads too."],
       ["Static ads for real estate projects, designed by me."]
     ],
+    sitesH: [
+      ["I build websites too. Here's one of them."],
+      ["Hover the screen. That's a live site I built."],
+      ["Want to see every site I built? Tap the button below."]
+    ],
     outro: [
       ["That's me. Want to work together? Hit Contact up there!"],
       ["Thanks for scrolling all the way! Let's talk, hit Contact."],
@@ -108,8 +113,8 @@
   var POKE = ["Hi! Need anything? Contact is up top.", "Ha, that tickles!", "Keep scrolling, there's more to see.", "Yes? I'm listening.", "Psst, the best part is further down."];
 
   /* where he stands for each moment (centre of the circle, as a share of the screen) */
-  var SPOT_D = { intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.9, .84], dock: [-1, -1] };
-  var SPOT_M = { intro: [.84, .2], caseA: [.84, .9], stats: [.84, .9], top: [.84, .2], works: [.84, .19], ads: [.84, .17], outro: [.84, .92], dock: [-1, -1] };
+  var SPOT_D = { sitesH: [.9, .84], intro: [.88, .42], caseA: [.88, .62], stats: [.88, .58], top: [.88, .3], works: [.88, .5], ads: [.88, .3], outro: [.9, .84], dock: [-1, -1] };
+  var SPOT_M = { sitesH: [.84, .17], intro: [.84, .2], caseA: [.84, .9], stats: [.84, .9], top: [.84, .2], works: [.84, .19], ads: [.84, .17], outro: [.84, .92], dock: [-1, -1] };
 
   /* ------------------------------------------------------------------ build */
   var el = document.createElement('button');
@@ -167,6 +172,7 @@
     if (onHome()) {
       var S = window.__hxST || {}, r;
       if ((r = rectOf('hero')) && r.top < vh * .55) return 'outro';
+      if ((r = document.querySelector('.hx-sites')) && r.offsetParent !== null && r.getBoundingClientRect().top < vh * .55) return 'sitesH';
       if ((r = document.querySelector('.hx-ads')) && r.getBoundingClientRect().top < vh * .55) return 'ads';
       if (stActive(S.works) || ((r = rectOf('hx-works')) && r.top < vh * .45)) return 'works';
       if (stActive(S.nums) || ((r = rectOf('hx-numbers')) && r.top < vh * .45)) return 'top';
