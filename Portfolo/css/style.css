@@ -4835,8 +4835,8 @@ html.intro-chrome .hero-profile-card > .hero-ambient-glow    { filter: blur(28px
 }
 .ad-card, .ad-lightbox { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 
-/* Pages: each menu button shows only its own section(s) in this tab, then the footer. Work = Reels + Ads Design. */
-html[data-view="work"] section[id]:not(#reels):not(#ads) { display: none !important; }
+/* Pages: each menu button shows only its own section(s) in this tab, then the footer. Work = Reels + Ads Design + Websites. */
+html[data-view="work"] section[id]:not(#reels):not(#ads):not(#sites) { display: none !important; }
 html[data-view="about"] section[id]:not(#about) { display: none !important; }
 html[data-view="skills"] section[id]:not(#skills) { display: none !important; }
 html[data-view="experience"] section[id]:not(#experience) { display: none !important; }
@@ -4886,4 +4886,4 @@ html.lenis { scroll-behavior: auto !important; }
 
 /* Each page is its own file now: fade smoothly between pages in browsers that support it */
 @view-transition { navigation: auto; }
-#reels, #ads { scroll-margin-top: 80px; }
+#reels, #ads, #sites { scroll-margin-top: 80px; }

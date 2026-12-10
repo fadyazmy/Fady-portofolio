@@ -15,14 +15,14 @@ SITE = os.path.join(ROOT, 'Portfolo')
 BODY = open(os.path.join(ROOT, 'tools', 'site-body.html'), encoding='utf-8').read()
 
 HOME_ONLY = ['id="hx-stage"', 'id="hx-feature"', 'id="hx-numbers"', 'id="hx-works"', 'class="hx-ads"', 'id="hero"']
-SECTIONS = ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'contact']
+SECTIONS = ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'sites', 'contact']
 PAGES = {  # file -> sections it keeps (None = home)
     'index.html': None,
     'about.html': ['about'],
     'skills.html': ['skills'],
     'experience.html': ['experience'],
     'results.html': ['projects'],
-    'work.html': ['reels', 'ads'],
+    'work.html': ['reels', 'ads', 'sites'],
     'contact.html': ['contact'],
 }
 EXTRA = {'ads': ['id="ad-lightbox"']}  # parts that belong to a section but live outside it
