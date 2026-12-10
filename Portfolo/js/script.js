@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================================================
   // 4. ACTIVE NAVIGATION LINK TRACKING
   // ==========================================================================
-  const NAV_ID = { '/': 'hero', '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work#reels': 'reels', '/work#ads': 'ads', '/contact': 'contact' };
+  const NAV_ID = { '/': 'hero', '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work#reels': 'reels', '/work#ads': 'ads', '/work#sites': 'sites', '/contact': 'contact' };
   const navId = link => NAV_ID[link.getAttribute('href')] || (link.getAttribute('href') || '').replace(/^#/, '');
   const sections = document.querySelectorAll('section[id]');
   const desktopNavLinks = document.querySelectorAll('.desktop-nav .nav-link');

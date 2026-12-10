@@ -119,7 +119,7 @@
     var map = { home: '/', about: '/about', skills: '/skills', experience: '/experience', projects: '/results', contact: '/contact' };
     [].slice.call(menu.querySelectorAll('a')).forEach(function (a) {
       var href = a.getAttribute('href'), cur;
-      if (view === 'work') cur = href === (/#ads/.test(hash) ? '/work#ads' : '/work#reels');
+      if (view === 'work') cur = href === (/#ads/.test(hash) ? '/work#ads' : /#sites/.test(hash) ? '/work#sites' : '/work#reels');
       else cur = href === (map[view] || (fileMode ? '' : path));
       a.classList.toggle('is-current', !!cur);
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

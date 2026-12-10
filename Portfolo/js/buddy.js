@@ -92,6 +92,11 @@
       ["Tap any design to see it bigger."],
       ["Real estate ads, designed to sell."]
     ],
+    sites: [
+      ["And yes, I build websites too."],
+      ["Hover the screen. That's a live site I built."],
+      ["Websites I built for real businesses. Open one."]
+    ],
     contact: [
       ["Let's talk! Send me a message right here."],
       ["Got a project? Tell me about it here."],
@@ -172,7 +177,7 @@
     }
     /* inner pages: the section nearest the middle of the screen */
     var best = null, bd = 1e9;
-    ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'credentials', 'contact'].forEach(function (id) {
+    ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'sites', 'credentials', 'contact'].forEach(function (id) {
       var e = document.getElementById(id); if (!e || e.offsetParent === null) return;
       var rr = e.getBoundingClientRect(); if (rr.bottom < vh * .25 || rr.top > vh * .75) return;
       var d = Math.abs(rr.top + Math.min(rr.height, vh) / 2 - vh / 2); if (d < bd) { bd = d; best = id; }

@@ -58,7 +58,7 @@
     (function () {
       var PAGES = { '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work': 'work', '/contact': 'contact' };
       var PATHS = { about: '/about', skills: '/skills', experience: '/experience', projects: '/results', work: '/work', contact: '/contact' };
-      var LEGACY = { work: 'work', reels: 'work', ads: 'work', about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', results: 'projects', contact: 'contact', credentials: 'contact' };
+      var LEGACY = { work: 'work', reels: 'work', ads: 'work', sites: 'work', about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', results: 'projects', contact: 'contact', credentials: 'contact' };
       var INNER = { reels: 1, ads: 1, credentials: 1 };            // section ids that live inside a page
       var fileMode = window.location.protocol === 'file:';          // opened from disk: fall back to #hash routing
       var META = {"home": {"path": "/", "title": "Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy is a Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ad creatives have generated 45M+ views and helped drive 114M+ EGP in real estate sales.", "canonical": "https://fadyazmy.com/"}, "about": {"path": "/about", "title": "About Fady Azmy | Social Media Manager in Cairo, Egypt", "desc": "Fady Azmy started as a content creator in 2024 and has generated 45 million+ views since. Today he is a Social Media Manager in Cairo, Egypt, working across content, media buying and e-commerce.", "canonical": "https://fadyazmy.com/about"}, "skills": {"path": "/skills", "title": "Skills | Fady Azmy, Social Media Manager", "desc": "Fady Azmy's skills: funnel-driven content, short-form video production, CapCut, Premiere Pro and AI creative tools, paid social strategy, campaign structuring and creative testing.", "canonical": "https://fadyazmy.com/skills"}, "experience": {"path": "/experience", "title": "Experience | Fady Azmy, Social Media Manager", "desc": "Fady Azmy's work history since 2024: Social Media Manager at Golden Way Real Estate, media buyer for the men's fashion brand Orin, and content creator at Digital Growth Agency and Crocodile Agency in Cairo.", "canonical": "https://fadyazmy.com/experience"}, "projects": {"path": "/results", "title": "Results | Fady Azmy, Social Media Manager", "desc": "Results by Fady Azmy, including short-form content that generated 1.5M+ views for Afandina Cars Showroom, and work for El Qady Auto and real estate developers.", "canonical": "https://fadyazmy.com/results"}, "work": {"path": "/work", "title": "Reels & Static Ads | Fady Azmy, Social Media Manager", "desc": "Short-form reels and real estate static ad designs by Fady Azmy, Social Media Manager in Cairo, created for performance campaigns.", "canonical": "https://fadyazmy.com/work"}, "contact": {"path": "/contact", "title": "Contact Fady Azmy | Social Media Manager", "desc": "Contact Fady Azmy in Cairo, Egypt by email, phone, LinkedIn or Instagram, or send a direct message.", "canonical": "https://fadyazmy.com/contact"}};
@@ -118,6 +118,7 @@
           <li><a href="/results" class="nav-link">Results</a></li>
           <li><a href="/work#reels" class="nav-link">Reels</a></li>
           <li><a href="/work#ads" class="nav-link">Ads Design</a></li>
+          <li><a href="/work#sites" class="nav-link">Websites</a></li>
         </ul>
       </nav>
 
@@ -171,6 +172,7 @@
           <li><a href="/results" class="mobile-nav-link">Results</a></li>
           <li><a href="/work#reels" class="mobile-nav-link">Reels</a></li>
           <li><a href="/work#ads" class="mobile-nav-link">Ads Design</a></li>
+          <li><a href="/work#sites" class="mobile-nav-link">Websites</a></li>
         </ul>
         <div class="mobile-nav-footer">
           <a href="/contact" class="btn btn-primary btn-block">Get In Touch</a>
@@ -210,7 +212,8 @@
           <li><a href="/results"><small>05</small><span class="hx-roll"><span>Results</span><span aria-hidden="true">Results</span></span></a></li>
           <li><a href="/work#reels"><small>06</small><span class="hx-roll"><span>Reels</span><span aria-hidden="true">Reels</span></span></a></li>
           <li><a href="/work#ads"><small>07</small><span class="hx-roll"><span>Ads Design</span><span aria-hidden="true">Ads Design</span></span></a></li>
-          <li><a href="/contact"><small>08</small><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
+          <li><a href="/work#sites"><small>08</small><span class="hx-roll"><span>Websites</span><span aria-hidden="true">Websites</span></span></a></li>
+          <li><a href="/contact"><small>09</small><span class="hx-roll"><span>Contact</span><span aria-hidden="true">Contact</span></span></a></li>
         </ol>
         <div class="hx-menu-foot"><span>Social Media Manager</span><span>Cairo, Egypt</span>
           <button type="button" class="hx-menu-theme"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>Light / Dark</button>
@@ -334,6 +337,58 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
     </div>
+
+    <!-- ==============================================
+         WEBSITES I BUILT
+         To add a website: copy one <article class="site-card"> block and change the link, the two screenshots
+         (images/sites/…-desktop.webp 1200px wide, …-mobile.webp 520px wide), the number, name, type, text and tags.
+         Cards alternate sides by themselves.
+         ============================================== -->
+    <section class="section sites-section" id="sites">
+      <div class="container">
+
+        <div class="section-header" data-reveal>
+          <span class="section-eyebrow">Web Portfolio</span>
+          <h2 class="section-title">Websites I Built</h2>
+          <p class="section-subtitle">
+            Live websites I designed and built for real businesses. Take a look inside, then open the real thing.
+          </p>
+          <div class="section-rule"></div>
+        </div>
+
+        <div class="sites-list">
+
+          <article class="site-card" data-reveal>
+            <a class="site-stage" href="https://www.rymss-tech.com/" target="_blank" rel="noopener" aria-label="Open the Rymss Tech website in a new tab">
+              <span class="site-browser">
+                <span class="site-bar" aria-hidden="true"><i></i><i></i><i></i><span class="site-url">rymss-tech.com</span><span class="site-live">Live</span></span>
+                <span class="site-screen"><img src="/images/sites/rymss-tech-website-desktop.webp" alt="Rymss Tech website home page on desktop, built by Fady Azmy" width="1200" height="1375" loading="lazy" decoding="async" draggable="false"></span>
+              </span>
+              <span class="site-phone" aria-hidden="true">
+                <span class="site-screen"><img src="/images/sites/rymss-tech-website-mobile.webp" alt="" width="520" height="1933" loading="lazy" decoding="async" draggable="false"></span>
+              </span>
+            </a>
+            <div class="site-info">
+              <span class="site-num">01</span>
+              <h3 class="site-name">Rymss Tech</h3>
+              <p class="site-type">Engineering · Pool &amp; Hot Water Heat Pumps</p>
+              <p class="site-desc">
+                A bilingual English and Arabic website for an engineering company that supplies, installs and maintains heat pumps for swimming pools and hot water across Egypt, with services, products, projects and a quote request.
+              </p>
+              <ul class="site-tags" aria-label="What I did">
+                <li>Web Design</li><li>Development</li><li>English / Arabic</li>
+              </ul>
+              <a class="site-visit" href="https://www.rymss-tech.com/" target="_blank" rel="noopener">
+                <span>Visit Website</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg>
+              </a>
+            </div>
+          </article>
+
+        </div>
+
+      </div>
+    </section>
 
     <!-- ==============================================
          EDUCATION, TRAINING & LANGUAGES
