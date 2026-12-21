@@ -395,7 +395,10 @@
       .to('.hx-stats > div', { autoAlpha: 1, y: 0, duration: .4, stagger: .08 }, 1.5);
     stats.forEach(function (dd, i) {
       [].slice.call(dd.querySelectorAll('.col')).forEach(function (col) {
-        s2.fromTo(col, { y: 0 }, { y: function () { return -(col.children.length - 1) * dd.clientHeight; }, duration: .7, ease: 'power3.out' }, 1.55 + i * .08);
+        var n = col.children.length, at = 1.55 + i * .08;
+        /* phones: move by a share of the column's own height, because clientHeight is rounded and the error adds up over every digit */
+        if (mob) s2.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (n - 1) / n, duration: .7, ease: 'power3.out' }, at);
+        else s2.fromTo(col, { y: 0 }, { y: function () { return -(n - 1) * dd.clientHeight; }, duration: .7, ease: 'power3.out' }, at);
       });
     });
     s2.to({}, { duration: .4 });
