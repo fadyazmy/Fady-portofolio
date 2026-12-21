@@ -176,7 +176,16 @@
   var fog = document.createElement('canvas'), fx = fog.getContext('2d');
   var base = document.getElementById('hx-base');
   var alt = new Image(); alt.decoding = 'async'; alt.src = base.getAttribute('data-alt');
-  function rise() { stage.classList.add('is-open'); }          // the opening fade starts when the photo is ready to show
+  /* opening: once the photo is ready it rises gently from below with a fade, together with the glass ring and frame.
+     Played from here and not as a CSS animation: ScrollTrigger moves the pinned scene in the page on every refresh, and that restarts CSS animations */
+  function rise() {
+    stage.classList.add('is-open');
+    if (RM) return;
+    [base, halo, lens].forEach(function (el) {
+      el.animate({ opacity: [0, getComputedStyle(el).opacity], translate: ['0 clamp(60px, 11vh, 110px)', '0 0'] },
+        { duration: 1500, easing: 'cubic-bezier(.22,.7,.2,1)' });
+    });
+  }
   if (base.decode) base.decode().then(rise, rise); else rise();
   var W = 0, H = 0;
   function makeFog() {                                                       // grey smoke seen where the mask passes over empty background
