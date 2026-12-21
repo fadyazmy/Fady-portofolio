@@ -110,7 +110,6 @@ for name, keep in PAGES.items():
     path = os.path.join(SITE, name)
     head = set_head(open(path, encoding='utf-8').read().split('<body>')[0], VIEW[name])
     body = BODY
-    body = remove_element(body, 'id="intro-splash"')          # the intro splash is switched off; it only cost a 250 KB image
     drop = list(HOME_ONLY) if keep else []
     for s in SECTIONS:
         if keep is None or s not in keep:

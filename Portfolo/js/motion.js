@@ -26,15 +26,6 @@
   };
   var isLightTheme = function () { return root.getAttribute('data-theme') === 'light'; };
 
-  /* run a callback once the intro splash has finished (or straight away if there is none) */
-  function afterIntro(cb) {
-    if (!root.classList.contains('intro-hold')) { cb(); return; }
-    var done = false;
-    var go = function () { if (done) return; done = true; cb(); };
-    window.addEventListener('intro:reveal', go, { once: true });
-    window.setTimeout(go, 4700);                                  // same failsafe the intro uses
-  }
-
   document.addEventListener('DOMContentLoaded', init);
   if (document.readyState !== 'loading') { init(); }
 
@@ -129,14 +120,14 @@
           onComplete: function () { gsap.set(chars, { clearProps: 'filter,opacity,transform' }); }
         });
       }
-      // the title is revealed by the existing observer (after the intro); start with it
+      // the title is revealed by the observer in script.js; start with it
       if (h1.classList.contains('revealed')) { play(); }
       else {
         var mo = new MutationObserver(function () {
           if (h1.classList.contains('revealed')) { mo.disconnect(); play(); }
         });
         mo.observe(h1, { attributes: true, attributeFilter: ['class'] });
-        afterIntro(function () { window.setTimeout(play, 1500); });   // safety net
+        window.setTimeout(play, 1500);   // safety net
       }
     })();
 
@@ -280,7 +271,7 @@
       new IntersectionObserver(function (en) { visible = en.some(function (x) { return x.isIntersecting; }); last = performance.now(); wake(); }).observe(host);
       document.addEventListener('visibilitychange', function () { pageVisible = document.visibilityState !== 'hidden'; last = performance.now(); wake(); });
       resize();
-      afterIntro(function () { last = performance.now(); wake(); });
+      last = performance.now(); wake();
     })();
 
     /* ------------------------------------------------------------------
@@ -400,13 +391,13 @@
       new ResizeObserver(function () { measure(); wake(); }).observe(btn);
       new IntersectionObserver(function (en) { visible = en.some(function (x) { return x.isIntersecting; }); last = performance.now(); wake(); }).observe(btn);
       document.addEventListener('visibilitychange', function () { pageVisible = document.visibilityState !== 'hidden'; last = performance.now(); wake(); });
-      afterIntro(function () { last = performance.now(); wake(); });
+      last = performance.now(); wake();
     })();
 
     /* ------------------------------------------------------------------
        5. Counting numbers (the final text is always exactly the original text)
        ------------------------------------------------------------------ */
-    var counterSel = '.stat-pill-value, .badge-achievement, .project-metric-pill, .waveform-count, .stat-highlight';
+    var counterSel = '.badge-achievement, .project-metric-pill, .waveform-count, .stat-highlight';
     function wrapCounter(el) {
       if (el.__cnt) return;
       var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -502,25 +493,16 @@
       document.querySelectorAll(counterSel).forEach(function (el) {
         if (seenCounter.has(el)) return;
         if (!/\d/.test(el.textContent)) return;
-        if (!live(el) && !el.closest('#hero')) return;
-        if (el.closest('#hero') && root.classList.contains('site-locked')) return;
+        if (!live(el)) return;
         seenCounter.add(el);
         wrapCounter(el);
         if (!el.__cnt) return;
         created++;
-        var inHero = !!el.closest('#hero');
-        ScrollTrigger.create({
-          trigger: el, start: 'top 94%', once: true,
-          onEnter: function () {
-            if (inHero) afterIntro(function () { runCounter(el, 0.5); });
-            else runCounter(el, 0.25);
-          }
-        });
+        ScrollTrigger.create({ trigger: el, start: 'top 94%', once: true, onEnter: function () { runCounter(el, 0.25); } });
       });
       if (created) ScrollTrigger.refresh();
     }
 
-    // hero counters are set up straight away (the hero is the landing page)
     var pending = 0;
     function schedule() {
       if (pending) return;
@@ -528,19 +510,6 @@
         pending = requestAnimationFrame(function () { pending = 0; setupLive(); });
       });
     }
-    // hero counters + the first page
-    (function heroCounters() {
-      document.querySelectorAll('#hero ' + counterSel.split(', ').join(', #hero ')).forEach(function (el) {
-        if (seenCounter.has(el) || !/\d/.test(el.textContent)) return;
-        seenCounter.add(el);
-        wrapCounter(el);
-        if (!el.__cnt) return;
-        ScrollTrigger.create({
-          trigger: el, start: 'top 98%', once: true,
-          onEnter: function () { afterIntro(function () { runCounter(el, 0.5); }); }
-        });
-      });
-    })();
     schedule();
     new MutationObserver(schedule).observe(root, { attributes: true, attributeFilter: ['class', 'data-view'] });
     window.addEventListener('popstate', function () { window.setTimeout(schedule, 60); });
