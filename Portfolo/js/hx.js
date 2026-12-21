@@ -347,8 +347,44 @@
   var sig = hxRoot.querySelector('#hx-sig path'), sigLen = sig.getTotalLength();
   sig.style.strokeDasharray = sigLen; sig.style.strokeDashoffset = sigLen;
   var rows = [].slice.call(hxRoot.querySelectorAll('.hx-row'));
-  var line = hxRoot.querySelector('.hx-chart-line'), lineLen = line.getTotalLength();
-  line.style.strokeDasharray = lineLen; line.style.strokeDashoffset = lineLen;
+
+  /* growth line: redrawing its glow on every scroll step is what stuttered here, most of all on phones. So the line and its glow are
+     painted once into a picture, and scrolling only slides a window open over it (two transforms, nothing is repainted) */
+  var growth = (function () {
+    var chart = document.getElementById('hx-chart'), svg = chart.querySelector('svg'), line = svg.querySelector('.hx-chart-line'), glow = svg.querySelector('#hxGlow');
+    var win = document.createElement('div'), cv = document.createElement('canvas'), total = line.getTotalLength();
+    win.className = 'hx-chart-draw'; win.appendChild(cv); chart.appendChild(win);
+    line.style.display = 'none';
+    var pts = [], STEPS = 240, w = 0, h = 0, dpr = 0, len = [], q = 0, job = 0;
+    for (var i = 0; i <= STEPS; i++) pts.push(line.getPointAtLength(total * i / STEPS));
+    function show() {                                          /* q: 0 = nothing drawn, 1 = the whole line */
+      if (!w) return;
+      var want = q * Math.max(total, len[STEPS]), k = 0, x = w;
+      if (want < len[STEPS]) {
+        while (len[k + 1] < want) k++;
+        x = lerp(pts[k].x, pts[k + 1].x, (want - len[k]) / (len[k + 1] - len[k])) * w / 1000;
+      }
+      var off = w - Math.round(x * dpr) / dpr;
+      win.style.visibility = q > 0 ? 'visible' : 'hidden';
+      win.style.transform = 'translate3d(' + -off + 'px,0,0)'; cv.style.transform = 'translate3d(' + off + 'px,0,0)';
+    }
+    function paint() {
+      var nw = chart.offsetWidth, nh = chart.offsetHeight, nd = Math.min(window.devicePixelRatio || 1, 3);
+      if (!nw || !nh || (nw === w && nh === h && nd === dpr)) return;
+      w = nw; h = nh; dpr = nd; len = [0];
+      for (var i = 1; i <= STEPS; i++) len.push(len[i - 1] + Math.hypot((pts[i].x - pts[i - 1].x) * w / 1000, (pts[i].y - pts[i - 1].y) * h / 420));
+      var pad = Math.ceil(h * .08), W = Math.round(w * dpr), H = Math.round((h + pad * 2) * dpr), id = ++job, img = new Image(), cs = getComputedStyle(line);
+      win.style.top = -pad + 'px'; win.style.height = h + pad * 2 + 'px';
+      img.onload = function () { if (id !== job) return; cv.width = W; cv.height = H; cv.getContext('2d').drawImage(img, 0, 0, W, H); };
+      img.onerror = function () { if (id !== job) return; win.style.display = 'none'; line.style.display = ''; };       /* never leave the chart without its line */
+      img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><svg y="' + pad * dpr + '" width="' + W + '" height="' + h * dpr +
+        '" viewBox="0 0 1000 420" preserveAspectRatio="none" overflow="visible">' + new XMLSerializer().serializeToString(glow) +
+        '<path d="' + line.getAttribute('d') + '" fill="none" stroke="' + cs.stroke + '" stroke-width="' + parseFloat(cs.strokeWidth) * dpr + '" vector-effect="non-scaling-stroke" filter="url(#hxGlow)"/></svg></svg>');
+      show();
+    }
+    paint(); ST.addEventListener('refresh', paint);
+    return { get q() { return q; }, set q(v) { q = v; show(); } };
+  })();
 
   var stageST = null, mm = gsap.matchMedia();
   mm.add({ mob: '(max-width: 760px)', desk: '(min-width: 761px)' }, function (c) {
@@ -381,9 +417,13 @@
     var feat = document.getElementById('hx-feature');
     var fpin = feat.querySelector('.hx-pin');
     var lines = feat.querySelectorAll('.hx-stack-l');
+    /* held in place by the browser itself (position: sticky): pinning from script grabbed the section up to 30px early, a visible jolt on touch scrolling */
+    function room() { feat.style.height = fpin.offsetHeight + window.innerHeight * 2.3 + 'px'; }
+    gsap.set(fpin, { position: 'sticky', top: 0 });
+    room(); ST.addEventListener('refreshInit', room);
     var s2 = gsap.timeline({
       defaults: { ease: 'power3.out' },
-      scrollTrigger: { trigger: feat, start: 'top top', end: '+=230%', scrub: .8, pin: fpin, anticipatePin: 1 }
+      scrollTrigger: { trigger: feat, start: 'top top', end: '+=230%', scrub: .8 }
     });
     ST.create({ trigger: feat, start: 'top bottom', end: 'top 25%', onUpdate: function (self) { if (self.progress > 0) pxDraw(1 - self.progress); }, onLeave: function () { pxDraw(0); } });
     gsap.set(feat.querySelectorAll('.hx-stack-l'), { yPercent: 105 });
@@ -394,7 +434,7 @@
       .to(feat.querySelector('.hx-eyebrow'), { autoAlpha: 1, duration: .2 }, .2)
       .to(lines, { yPercent: 0, duration: .5, stagger: .1 }, .25)
       .to(feat.querySelectorAll('.hx-ghost'), { yPercent: 105, duration: .6, stagger: .1, ease: 'power2.inOut' }, .3)
-      .to(line, { strokeDashoffset: 0, duration: 1, ease: 'none' }, .35)
+      .fromTo(growth, { q: 0 }, { q: 1, duration: 1, ease: 'none' }, .35)
       .to('.hx-chart-dot', { opacity: 1, duration: .1 }, 1.3)
       .to('.hx-chart-fill', { opacity: 1, duration: .5 }, 1.2)
       .to('.hx-feat-head', { y: mob ? -40 : -70, scale: .72, duration: .6, ease: 'power2.inOut' }, 1.35)
@@ -445,7 +485,7 @@
         onUpdate: function (self) { bar.style.transform = 'scaleX(' + self.progress.toFixed(4) + ')'; turn(); }, onRefresh: function () { measure(); turn(); } }
     }).scrollTrigger;
     turn();
-    return function () { pxDraw(0); };
+    return function () { pxDraw(0); ST.removeEventListener('refreshInit', room); feat.style.height = ''; };
   });
 
   /* ------------------------------------------------------------------ finale: name, role, bio and buttons at the end of the home page */

@@ -116,6 +116,10 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
 /* ---------- case study ---------- */
 .hx-feature .hx-pin { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 90px clamp(16px, 4vw, 60px) 40px; }
 .hx-chart { position: absolute; left: 0; right: 0; bottom: 6vh; width: 100%; height: 46vh; overflow: visible; transform-origin: 50% 100%; }
+.hx-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* the glowing line as a ready-made picture, uncovered from left to right (js/hx.js) */
+.hx-chart-draw { position: absolute; left: 0; width: 100%; overflow: hidden; pointer-events: none; will-change: transform; }
+.hx-chart-draw canvas { display: block; width: 100%; height: 100%; will-change: transform; }
 .hx-chart-fill { fill: url(#hxFill); opacity: 0; }
 .hx-chart-line { fill: none; stroke: var(--hx-acc); stroke-width: 3; vector-effect: non-scaling-stroke; filter: url(#hxGlow); }
 .hx-chart-dot { fill: var(--hx-acc); opacity: 0; }
