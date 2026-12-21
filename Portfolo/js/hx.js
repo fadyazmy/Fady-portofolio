@@ -157,7 +157,7 @@
   var sitesBox = document.getElementById('hx-sites-feature');
   if (sitesBox && !sitesBox.querySelector('.site-card')) {
     var srcCard = document.querySelector('#sites .site-card[data-featured]') || document.querySelector('#sites .site-card');
-    if (srcCard) { var cl = srcCard.cloneNode(true); cl.removeAttribute('data-reveal'); cl.removeAttribute('data-featured'); cl.classList.remove('revealed', 'gsap-reveal'); cl.removeAttribute('style'); sitesBox.appendChild(cl); }
+    if (srcCard) { var cl = srcCard.cloneNode(true); cl.removeAttribute('data-reveal'); cl.removeAttribute('data-featured'); cl.classList.remove('revealed', 'gsap-reveal'); cl.removeAttribute('style'); [].slice.call(cl.querySelectorAll('.site-num, .site-desc, .site-tags')).forEach(function (n) { n.remove(); }); sitesBox.appendChild(cl); }
     else sitesBox.closest('.hx-sites').style.display = 'none';
   }
   if (sitesBox) {

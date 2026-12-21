@@ -60,12 +60,18 @@ def promote_title(html, section):
 
 
 def featured_site():
-    """The website card shown on home: the one marked data-featured in the Websites section, else the first."""
+    """The website card shown on home: the one marked data-featured in the Websites section, else the first.
+    Home keeps it short (screens, name, type, Visit button). The full text stays in the Websites section on /work."""
     sec = BODY[BODY.index('id="sites"'):]
     sec = sec[:sec.index('</section>')]
     cards = re.findall(r'[ \t]*<article class="site-card"[^>]*>.*?</article>', sec, re.S)
     card = next((c for c in cards if 'data-featured' in c.split('>', 1)[0]), cards[0])
-    return re.sub(r'<article class="site-card"[^>]*>', '<article class="site-card">', card).strip()
+    card = re.sub(r'<article class="site-card"[^>]*>', '<article class="site-card">', card).strip()
+    # home shows only the screens, the name, the type and the Visit button; the number, text and tags stay on /work
+    card = re.sub(r'\s*<span class="site-num">.*?</span>', '', card, flags=re.S)
+    card = re.sub(r'\s*<p class="site-desc">.*?</p>', '', card, flags=re.S)
+    card = re.sub(r'\s*<ul class="site-tags".*?</ul>', '', card, flags=re.S)
+    return card
 
 
 FEATURED_SITE = featured_site()
