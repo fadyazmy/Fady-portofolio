@@ -88,12 +88,10 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
   overflow: hidden; pointer-events: none; will-change: transform, border-radius; }
 .hx-lens-shine { position: absolute; top: -40%; bottom: -40%; width: 18%; left: -40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); transform: skewX(-22deg); animation: hxShine 4.2s cubic-bezier(.6,0,.2,1) infinite; }
 @keyframes hxShine { 0%, 40% { left: -40% } 80%, 100% { left: 130% } }
-/* opening: once the photo has loaded it rises gently from below with a fade; the glass ring and frame come up with it */
+/* opening: hidden until the photo has loaded, then js/hx.js plays the one-time rise */
 @media (prefers-reduced-motion: no-preference) {
-  .hx-base, .hx-halo, .hx-lens { animation: hxRise 1.5s cubic-bezier(.22,.7,.2,1) backwards paused; }
-  .hx-stage.is-open .hx-base, .hx-stage.is-open .hx-halo, .hx-stage.is-open .hx-lens { animation-play-state: running; }
+  .hx-stage:not(.is-open) :is(.hx-base, .hx-halo, .hx-lens) { opacity: 0; }
 }
-@keyframes hxRise { from { opacity: 0; translate: 0 clamp(60px, 11vh, 110px); } }
 .hx-reveal { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 .hx-sig { position: absolute; z-index: 5; left: 50%; top: 50%; width: min(60vw, 560px); transform: translate(-50%, -46%); opacity: 0; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 12px rgba(0,229,153,.6)); }
 .hx-sig path { fill: none; stroke: var(--hx-acc); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -118,6 +116,10 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
 /* ---------- case study ---------- */
 .hx-feature .hx-pin { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 90px clamp(16px, 4vw, 60px) 40px; }
 .hx-chart { position: absolute; left: 0; right: 0; bottom: 6vh; width: 100%; height: 46vh; overflow: visible; transform-origin: 50% 100%; }
+.hx-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* the glowing line as a ready-made picture, uncovered from left to right (js/hx.js) */
+.hx-chart-draw { position: absolute; left: 0; width: 100%; overflow: hidden; pointer-events: none; will-change: transform; }
+.hx-chart-draw canvas { display: block; width: 100%; height: 100%; will-change: transform; }
 .hx-chart-fill { fill: url(#hxFill); opacity: 0; }
 .hx-chart-line { fill: none; stroke: var(--hx-acc); stroke-width: 3; vector-effect: non-scaling-stroke; filter: url(#hxGlow); }
 .hx-chart-dot { fill: var(--hx-acc); opacity: 0; }
