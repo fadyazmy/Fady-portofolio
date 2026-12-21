@@ -6,7 +6,7 @@ build_pages.py writes these into each page's <head>. Change the text here, then 
 import json
 
 SITE = 'https://fadyazmy.com'
-UPDATED = '2026-12-05'          # change when the content changes (also used in sitemap.xml)
+UPDATED = '2026-12-21'          # change when the content changes (also used in sitemap.xml)
 
 PAGES = {
     # view: (file, path, title, description)

@@ -430,7 +430,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const a = e.target.closest && e.target.closest('a[href]');
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       const href = a.getAttribute('href') || '';
-      if (a.classList.contains('back-to-top') && current()) {          // inside a page: just scroll up
+      if (a.classList.contains('back-to-top')) {
         e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }); return;
       }
       if (href === '#hero') { if (current()) { e.preventDefault(); if (R.fileMode) showHome(true); else window.location.href = '/'; } return; }

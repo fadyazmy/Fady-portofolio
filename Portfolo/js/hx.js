@@ -281,9 +281,9 @@
     var w = window.innerWidth, h = Math.max(window.innerHeight, TOUCH ? (window.screen && screen.height) || 0 : 0);
     if (w === pxW && h <= pxH) return;                /* height-only change (address bar): keep the grid */
     pxW = w; pxH = h;
-    px.width = Math.round(w * DPR); px.height = Math.round(h * DPR); px.style.height = h + 'px';
-    var cs = (window.innerWidth < 760 ? 34 : 54) * DPR;
-    COLS = Math.ceil(px.width / cs); ROWS = Math.ceil(px.height / cs); cells = [];
+    var cs = w < 760 ? 34 : 54;
+    COLS = Math.ceil(w / cs); ROWS = Math.ceil(h / cs); cells = [];
+    px.width = COLS; px.height = ROWS; px.style.height = h + 'px';            // one canvas pixel per square, enlarged by CSS: a full-size canvas redrawn on every scroll step stuttered
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
       var bias = (ROWS - 1 - y) / ROWS;                                     // fills from the bottom up
       cells.push({ x: x, y: y, k: clamp(bias * .55 + Math.random() * .45, 0, 1), g: Math.random() });
@@ -295,12 +295,12 @@
     lastP = p;
     if (p <= 0.001) { px.style.display = 'none'; return; }
     px.style.display = 'block';
-    var cw = px.width / COLS, ch = px.height / ROWS;
-    pctx.clearRect(0, 0, px.width, px.height);
+    pctx.clearRect(0, 0, COLS, ROWS);
     for (var i = 0; i < cells.length; i++) {
-      var c = cells[i], th = c.k;
-      if (p >= th) { pctx.fillStyle = '#050807'; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
-      else if (p > th - .07) { pctx.fillStyle = c.g > .5 ? 'rgba(0,229,153,.55)' : 'rgba(120,128,125,.7)'; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
+      var c = cells[i];
+      if (p <= c.k - .07) continue;
+      pctx.fillStyle = p >= c.k ? '#050807' : c.g > .5 ? 'rgba(0,229,153,.55)' : 'rgba(120,128,125,.7)';
+      pctx.fillRect(c.x, c.y, 1, 1);
     }
   }
   pxSize(); window.addEventListener('resize', pxSize);

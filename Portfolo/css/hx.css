@@ -113,7 +113,7 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
 @keyframes hxLine { 0% { transform: scaleY(0) } 50% { transform: scaleY(1) } 100% { transform: scaleY(1); opacity: 0 } }
 
 /* ---------- pixel wipe ---------- */
-.hx-pixels { position: fixed; left: 0; top: 0; z-index: 50; width: 100%; height: 100vh; pointer-events: none; display: none; }
+.hx-pixels { position: fixed; left: 0; top: 0; z-index: 50; width: 100%; height: 100vh; image-rendering: pixelated; pointer-events: none; display: none; }
 
 /* ---------- case study ---------- */
 .hx-feature .hx-pin { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 90px clamp(16px, 4vw, 60px) 40px; }
