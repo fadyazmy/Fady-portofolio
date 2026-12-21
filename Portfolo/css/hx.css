@@ -1,7 +1,7 @@
 /* ==========================================================================
    HOME STORY + 3D CONTOUR BACKGROUND
    ========================================================================== */
-:root { --hx-bg: #050807; --hx-ink: #f4faf7; --hx-mute: #8da39a; --hx-acc: #00e599; --hx-acc2: #5ef3bd; --hx-card: #8c9390; }
+:root { --hx-bg: #050807; --hx-ink: #f4faf7; --hx-mute: #8da39a; --hx-acc: #00e599; --hx-card: #8c9390; }
 
 /* keep page-wide horizontal clipping without turning <body> into its own scroller (so sticky panels work) */
 html, body { overflow-x: clip; }
@@ -10,10 +10,9 @@ html, body { overflow-x: clip; }
 .hx-bgfx { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; z-index: -1; pointer-events: none; display: block; }
 .hx-backdrop { position: fixed; inset: 0; z-index: -2; background: var(--hx-bg); opacity: 0; pointer-events: none; }
 /* let the texture show through the solid page bands without changing their colour */
-.about-section, .experience-section, .credentials-section { background-color: color-mix(in srgb, var(--bg-secondary) 74%, transparent) !important; }
+.about-section, .experience-section { background-color: color-mix(in srgb, var(--bg-secondary) 74%, transparent) !important; }
 
 /* ---------- visibility: the bar and menu are on every page; the story lives on the home address only ---------- */
-.site-header, .mobile-nav-drawer { display: none !important; }
 html:not(.site-locked) .hx-stage, html:not(.site-locked) .hx-feature, html:not(.site-locked) .hx-numbers,
 html:not(.site-locked) .hx-works, html:not(.site-locked) .hx-ads, html:not(.site-locked) .hx-sites, html:not(.site-locked) .hx-pixels { display: none !important; }
 /* inner pages: the same bar, on a soft glass strip so it stays readable over content */
@@ -21,7 +20,6 @@ html:not(.site-locked) .hx-bar { padding-top: 12px; padding-bottom: 12px; align-
 html:not(.site-locked) .hx-root.menu-open .hx-bar { background: transparent; border-bottom-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 html.site-locked body { background-color: transparent; }
 html.site-locked { background-color: var(--bg-primary); }
-#hero .hero-profile-col { display: none !important; }
 
 .hx-root { position: relative; color: var(--hx-ink); font-family: var(--font-body, Inter, sans-serif); }
 .hx-root a { color: inherit; text-decoration: none; }
@@ -90,6 +88,12 @@ a:hover > .hx-roll > span, a:focus-visible > .hx-roll > span { transform: transl
   overflow: hidden; pointer-events: none; will-change: transform, border-radius; }
 .hx-lens-shine { position: absolute; top: -40%; bottom: -40%; width: 18%; left: -40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); transform: skewX(-22deg); animation: hxShine 4.2s cubic-bezier(.6,0,.2,1) infinite; }
 @keyframes hxShine { 0%, 40% { left: -40% } 80%, 100% { left: 130% } }
+/* opening: once the photo has loaded it rises gently from below with a fade; the glass ring and frame come up with it */
+@media (prefers-reduced-motion: no-preference) {
+  .hx-base, .hx-halo, .hx-lens { animation: hxRise 1.5s cubic-bezier(.22,.7,.2,1) backwards paused; }
+  .hx-stage.is-open .hx-base, .hx-stage.is-open .hx-halo, .hx-stage.is-open .hx-lens { animation-play-state: running; }
+}
+@keyframes hxRise { from { opacity: 0; translate: 0 clamp(60px, 11vh, 110px); } }
 .hx-reveal { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 .hx-sig { position: absolute; z-index: 5; left: 50%; top: 50%; width: min(60vw, 560px); transform: translate(-50%, -46%); opacity: 0; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 12px rgba(0,229,153,.6)); }
 .hx-sig path { fill: none; stroke: var(--hx-acc); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -224,30 +228,6 @@ html.hx-rm .hx-roll > span, html.hx-rm .hx-menu, html.hx-rm .hx-menu-list li > a
    ========================================================================== */
 .fb { --fb-size: 84px; position: fixed; left: 0; top: 0; z-index: 58; width: var(--fb-size); height: var(--fb-size); padding: 0; margin: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; visibility: hidden; transform-origin: 50% 50%; will-change: transform; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .fb:focus-visible { outline: 2px solid #00e599; outline-offset: 6px; }
-.fb-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: transparent; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); isolation: isolate; }
-.fb-photo { position: absolute; left: 50%; top: 0; width: calc(var(--fb-size) / .6); aspect-ratio: 838 / 931; transform: translate(-55.25%, -2.97%); }
-.fb-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
-.fb-jaw { clip-path: polygon(47% 40.2%, 61% 40.2%, 65.5% 43%, 66% 47%, 62% 51%, 54% 53%, 46% 51%, 42% 47%, 42.5% 43%); will-change: transform; }
-.fb-mouth { position: absolute; left: 54%; top: 40.6%; width: 10.5%; height: 2.6%; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #3a0f0f, #120404 70%); transform: translate(-50%, -50%) scaleY(0); }
-.fb-ring { position: absolute; inset: -6px; border-radius: 50%; border: 1.5px dotted rgba(0,229,153,.75); animation: fbSpin 14s linear infinite; pointer-events: none; }
-@keyframes fbSpin { to { transform: rotate(360deg); } }
-.fb-wave { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-.fb.is-talking .fb-wave { animation: fbWave 1s ease-out infinite; }
-@keyframes fbWave { from { box-shadow: 0 0 0 0 rgba(0,229,153,.35); } to { box-shadow: 0 0 0 14px rgba(0,229,153,0); } }
-
-.fb-bubble { --tail: 24px; position: fixed; left: 0; top: 0; z-index: 59; max-width: min(240px, 60vw); padding: 9px 12px 10px; border-radius: 12px; background: rgba(7,12,10,.93); border: 1px solid rgba(0,229,153,.45); color: #f4faf7; font: 500 12.5px/1.45 Inter, system-ui, sans-serif; text-align: left; box-shadow: 0 16px 40px rgba(0,0,0,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
-.fb-bubble.is-on { opacity: 1; }
-.fb-bubble.is-funny { border-color: #ffd166; }
-.fb-bubble.is-funny .fb-name { color: #ffd166; }
-.fb-name { display: block; margin-bottom: 3px; font: 700 9px/1 Inter, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #00e599; }
-.fb-text { display: block; min-height: 1.45em; }
-.fb-bubble::before { content: ""; position: absolute; width: 12px; height: 12px; background: rgba(7,12,10,.93); border: 1px solid rgba(0,229,153,.45); transform: rotate(45deg); }
-.fb-bubble[data-side="r"]::before { left: -7px; top: calc(var(--tail) - 6px); border-top: 0; border-right: 0; }
-.fb-bubble[data-side="l"]::before { right: -7px; top: calc(var(--tail) - 6px); border-bottom: 0; border-left: 0; }
-.fb-bubble[data-side="b"]::before { top: -7px; left: calc(var(--tail) - 6px); border-bottom: 0; border-right: 0; }
-.fb-bubble[data-side="t"]::before { bottom: -7px; left: calc(var(--tail) - 6px); border-top: 0; border-left: 0; }
-@media (max-width: 760px) { .fb-bubble { font-size: 12px; padding: 8px 11px 9px; max-width: min(220px, 62vw); } }
-html.hx-rm .fb-ring, html.hx-rm .fb.is-talking .fb-wave { animation: none; }
 
 /* ==========================================================================
    EXPERIENCE: career timeline (works with the light and dark themes)
@@ -283,7 +263,7 @@ html.hx-rm .fb-ring, html.hx-rm .fb.is-talking .fb-wave { animation: none; }
 .xp-a-title { font: 700 14px/1.25 var(--font-heading), sans-serif; color: var(--text-primary); }
 .xp-a-co { font: 500 12.5px/1.3 Inter, sans-serif; color: var(--text-secondary); }
 .xp-a-date { font: 600 11px/1.3 Inter, sans-serif; color: var(--accent-primary); letter-spacing: .04em; }
-.xp-rail { --gap: 0px; position: relative; list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 16px; }
+.xp-rail { position: relative; list-style: none; margin: 6px 0 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 16px; }
 .xp-rail::before, .xp-rail-fill { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--border-medium); }
 .xp-rail-fill { --p: 0; background: var(--accent-primary); transform: scaleY(var(--p)); transform-origin: top; box-shadow: 0 0 12px var(--accent-glow); }
 .xp-rail li { position: relative; display: flex; opacity: .45; transition: opacity .4s; }
@@ -476,7 +456,6 @@ html.xp-intro-on, html.xp-intro-on body { overflow: hidden; }
 .ct-card:hover { border-color: var(--accent-primary) !important; box-shadow: 0 30px 70px -20px var(--accent-glow); }
 .ct-card:hover .ct-card-n { -webkit-text-stroke-color: rgba(3,20,13,.4); color: transparent !important; }
 .ct-card-main:hover .ct-card-n { -webkit-text-stroke-color: rgba(0,229,153,.5); }
-.ct-inner-tilt { transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); }
 .ct-typing::after { content: ""; display: inline-block; width: 3px; height: .85em; margin-left: 3px; vertical-align: -1px; background: currentColor; animation: ctCaret .7s steps(1) infinite; }
 @keyframes ctCaret { 50% { opacity: 0; } }
 

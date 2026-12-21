@@ -127,293 +127,22 @@ const portfolioVideos = [
   // }
 ];
 
-// ==========================================================================
-// INTRO SPLASH SEQUENCE  (~2.2s of locked scrolling)
-// 0.0s image + name + subtitle reveal -> ~1.0s fully shown -> hold 0.6s ->
-// 1.6s hand-off (0.8s): the splash portrait glides into the hero portrait, the backdrop fades and the
-// hero text cascades in -> 2.2s scroll unlocked -> 2.4s splash removed (identical pixels, so no cut).
-// Scrolling is blocked with event listeners (not overflow:hidden) so no scrollbar ever appears/disappears.
-// ==========================================================================
-(function () {
-  const root = document.documentElement;
-  const splash = document.getElementById('intro-splash');
-  if (!splash) return;
-  if (!root.classList.contains('intro-playing')) { splash.remove(); return; }
-
-  const avatar = document.getElementById('intro-avatar');
-  const HANDOFF_AT = 1600, HANDOFF_MS = 800, UNLOCK_AT = 2200;
-
-  // --- scroll / interaction lock
-  const block = function (e) { e.preventDefault(); };
-  const blockKeys = function (e) {
-    if ([32, 33, 34, 35, 36, 37, 38, 39, 40].indexOf(e.keyCode) > -1) e.preventDefault();
-  };
-  window.addEventListener('wheel', block, { passive: false });
-  window.addEventListener('touchmove', block, { passive: false });
-  window.addEventListener('keydown', blockKeys);
-  function unlock() {
-    window.removeEventListener('wheel', block);
-    window.removeEventListener('touchmove', block);
-    window.removeEventListener('keydown', blockKeys);
-  }
-
-  // cubic-bezier(0.16, 1, 0.3, 1) as a JS easing
-  function bezier(x1, y1, x2, y2) {
-    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
-    const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
-    const X = function (t) { return ((ax * t + bx) * t + cx) * t; };
-    const Y = function (t) { return ((ay * t + by) * t + cy) * t; };
-    const dX = function (t) { return (3 * ax * t + 2 * bx) * t + cx; };
-    return function (x) {
-      let t = x;
-      for (let i = 0; i < 8; i++) {
-        const err = X(t) - x, d = dX(t);
-        if (Math.abs(err) < 1e-5 || Math.abs(d) < 1e-6) break;
-        t -= err / d;
-      }
-      return Y(Math.min(1, Math.max(0, t)));
-    };
-  }
-  const ease = bezier(0.16, 1, 0.3, 1);
-
-  const frame_ = document.querySelector('.hero-portrait-frame');
-  const card_ = document.querySelector('.hero-profile-card');
-
-  let done = false;
-  function finish() {
-    if (done) return;
-    done = true;
-    unlock();
-    if (frame_) { frame_.style.transform = ''; frame_.style.borderRadius = ''; }
-    root.classList.remove('intro-playing', 'intro-hold', 'intro-prep', 'intro-chrome');
-    splash.remove();
-  }
-
-  function handoff() {
-    root.classList.remove('intro-hold');
-    splash.classList.add('is-exiting');                 // backdrop + splash text fade out
-    if (!frame_ || !card_ || !avatar) {
-      window.dispatchEvent(new Event('intro:reveal'));
-      window.setTimeout(finish, HANDOFF_MS);
-      return;
-    }
-    const from = avatar.getBoundingClientRect();
-    const r0 = parseFloat(getComputedStyle(avatar).borderTopLeftRadius) || 16;
-    const fw = frame_.offsetWidth;                      // layout size, unaffected by transforms
-    const k0 = from.width / fw;
-
-    // The frame's un-transformed viewport position = card position (incl. its gentle float) + frame offset in the card.
-    function natural() {
-      const c = card_.getBoundingClientRect();
-      return { left: c.left + frame_.offsetLeft, top: c.top + frame_.offsetTop };
-    }
-    function place(e) {                                  // e: 0 = on the splash portrait, 1 = in its hero spot
-      const n = natural();
-      const k = k0 + (1 - k0) * e;
-      frame_.style.transform = 'translate3d(' + ((from.left - n.left) * (1 - e)) + 'px,' + ((from.top - n.top) * (1 - e)) + 'px,0) scale(' + k + ')';
-      frame_.style.borderRadius = (r0 / k) + 'px';       // corner radius stays visually constant while scaling
-    }
-
-    // Same task, before the next paint: lift the hero above the splash, hide the card chrome, put the real
-    // portrait exactly where the splash portrait is, and hide the splash portrait. Nothing visibly changes.
-    root.classList.add('intro-prep', 'intro-chrome');
-    window.dispatchEvent(new Event('intro:reveal'));     // hero text cascade starts
-    place(0);
-    avatar.style.animation = 'none';
-    avatar.style.opacity = '0';
-    void root.offsetWidth;                                // commit the hidden-chrome state...
-    root.classList.remove('intro-chrome');                // ...then let the chrome fade in (CSS transitions)
-
-    const t0 = performance.now();
-    (function step(now) {
-      const p = Math.min(1, (now - t0) / HANDOFF_MS);
-      place(ease(p));
-      if (p < 1) { requestAnimationFrame(step); } else { finish(); }
-    })(t0);
-  }
-
-  window.setTimeout(handoff, HANDOFF_AT);
-  window.setTimeout(unlock, UNLOCK_AT);
-})();
-
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
   // ==========================================================================
-  // 1. THEME TOGGLE (DARK / LIGHT MODE)
+  // 1. THEME SWITCH (DARK / LIGHT): the round button in the top bar and the one in the menu
   // ==========================================================================
-  const htmlElement = document.documentElement;
-  const themeToggleBtn = document.getElementById('theme-toggle');
-
-  // Check saved preference or default to dark
-  const savedTheme = localStorage.getItem('fa_portfolio_theme');
-  const initialTheme = savedTheme ? savedTheme : 'dark';
-  setTheme(initialTheme);
-
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener('click', () => {
-      const currentTheme = htmlElement.getAttribute('data-theme') || 'dark';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      setTheme(newTheme);
-      localStorage.setItem('fa_portfolio_theme', newTheme);
+  document.querySelectorAll('.hx-theme, .hx-menu-theme').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('fa_portfolio_theme', theme);
     });
-  }
-
-  function setTheme(theme) {
-    htmlElement.setAttribute('data-theme', theme);
-    if (themeToggleBtn) {
-      const isDark = theme === 'dark';
-      themeToggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-      themeToggleBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
-    }
-  }
+  });
 
   // ==========================================================================
-  // 2. STICKY HEADER & SCROLL BEHAVIOR
-  // ==========================================================================
-  const header = document.getElementById('header');
-  
-  function handleHeaderScroll() {
-    if (!header) return;
-    if (window.scrollY > 25) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }
-
-  window.addEventListener('scroll', handleHeaderScroll, { passive: true });
-  handleHeaderScroll();
-
-  // ==========================================================================
-  // 3. MOBILE NAVIGATION DRAWER
-  // ==========================================================================
-  const mobileToggleBtn = document.getElementById('mobile-menu-toggle');
-  const mobileNavDrawer = document.getElementById('mobile-nav');
-  // Every link/button inside the drawer (section links AND the "Get In Touch" CTA)
-  const mobileNavLinks = document.querySelectorAll('#mobile-nav .mobile-nav-link');
-  const mobileNavAllLinks = document.querySelectorAll('#mobile-nav a[href]');
-
-  function isMobileNavOpen() {
-    return !!mobileNavDrawer && mobileNavDrawer.classList.contains('is-open');
-  }
-
-  function openMobileNav() {
-    if (!mobileToggleBtn || !mobileNavDrawer) return;
-    mobileToggleBtn.classList.add('is-active');
-    mobileToggleBtn.setAttribute('aria-expanded', 'true');
-    mobileToggleBtn.setAttribute('aria-label', 'Close mobile menu');
-    mobileNavDrawer.classList.add('is-open');
-    mobileNavDrawer.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeMobileNav() {
-    if (!mobileToggleBtn || !mobileNavDrawer) return;
-    mobileToggleBtn.classList.remove('is-active');
-    mobileToggleBtn.setAttribute('aria-expanded', 'false');
-    mobileToggleBtn.setAttribute('aria-label', 'Open mobile menu');
-    mobileNavDrawer.classList.remove('is-open');
-    mobileNavDrawer.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  }
-
-  if (mobileToggleBtn && mobileNavDrawer) {
-    mobileToggleBtn.setAttribute('aria-label', 'Open mobile menu');
-
-    // Hamburger tap: toggle open / closed
-    mobileToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (isMobileNavOpen()) {
-        closeMobileNav();
-      } else {
-        openMobileNav();
-      }
-    });
-
-    // Tapping any link in the drawer: close it, then scroll to the section.
-    // The page scroll is unlocked first so the anchor jump / smooth scroll works.
-    mobileNavAllLinks.forEach(link => {
-      link.addEventListener('click', (e) => {
-        const href = link.getAttribute('href') || '';
-        closeMobileNav();
-        if (href.charAt(0) === '#' && href.length > 1) {
-          const target = document.getElementById(href.slice(1));
-          if (target) {
-            e.preventDefault();
-            // wait one frame so body overflow is restored before scrolling
-            requestAnimationFrame(() => {
-              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              if (history.pushState) history.pushState(null, '', href);
-            });
-          }
-        }
-      });
-    });
-
-    // Close on Escape key press
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isMobileNavOpen()) {
-        closeMobileNav();
-        mobileToggleBtn.focus();
-      }
-    });
-
-    // Close when tapping outside the drawer / header
-    document.addEventListener('click', (e) => {
-      if (isMobileNavOpen() &&
-          !mobileNavDrawer.contains(e.target) &&
-          !mobileToggleBtn.contains(e.target)) {
-        closeMobileNav();
-      }
-    });
-
-    // Reset if the screen grows to desktop width (rotate / resize)
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 960 && isMobileNavOpen()) {
-        closeMobileNav();
-      }
-    });
-  }
-
-  // ==========================================================================
-  // 4. ACTIVE NAVIGATION LINK TRACKING
-  // ==========================================================================
-  const NAV_ID = { '/': 'hero', '/about': 'about', '/skills': 'skills', '/experience': 'experience', '/results': 'projects', '/work#reels': 'reels', '/work#ads': 'ads', '/work#sites': 'sites', '/contact': 'contact' };
-  const navId = link => NAV_ID[link.getAttribute('href')] || (link.getAttribute('href') || '').replace(/^#/, '');
-  const sections = document.querySelectorAll('section[id]');
-  const desktopNavLinks = document.querySelectorAll('.desktop-nav .nav-link');
-
-  function highlightActiveNavLink() {
-    const scrollPosition = window.scrollY + 140;
-
-    sections.forEach(section => {
-      const sectionTop = section.offsetTop;
-      const sectionHeight = section.offsetHeight;
-      const sectionId = section.getAttribute('id');
-
-      if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-        desktopNavLinks.forEach(link => {
-          link.classList.remove('active');
-          if (navId(link) === sectionId) {
-            link.classList.add('active');
-          }
-        });
-        mobileNavLinks.forEach(link => {
-          link.classList.remove('active');
-          if (navId(link) === sectionId) {
-            link.classList.add('active');
-          }
-        });
-      }
-    });
-  }
-
-  window.addEventListener('scroll', highlightActiveNavLink, { passive: true });
-  highlightActiveNavLink();
-
-  // ==========================================================================
-  // 5. SCROLL REVEAL ANIMATIONS (WITH PREFERS-REDUCED-MOTION SUPPORT)
+  // 2. SCROLL REVEAL ANIMATIONS (WITH PREFERS-REDUCED-MOTION SUPPORT)
   // ==========================================================================
   const revealElements = document.querySelectorAll('[data-reveal]');
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -424,14 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          const revealTarget = entry.target;
-          const revealNow = () => revealTarget.classList.add('revealed');
-          // While the intro splash holds the screen, the hero waits so its own entrance animation is seen.
-          if (document.documentElement.classList.contains('intro-hold')) {
-            window.addEventListener('intro:reveal', revealNow, { once: true });
-          } else {
-            revealNow();
-          }
+          entry.target.classList.add('revealed');
           observer.unobserve(entry.target);
         }
       });
@@ -447,55 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 6. ANIMATED NUMERICAL COUNTERS
-  // ==========================================================================
-  const counterElements = document.querySelectorAll('.counter');
-
-  function animateCounter(counter) {
-    const target = parseInt(counter.getAttribute('data-target'), 10);
-    if (isNaN(target)) return;
-
-    const duration = 1600; // ms
-    const startTime = performance.now();
-
-    function updateCount(currentTime) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease out cubic
-      const easeOut = 1 - Math.pow(1 - progress, 3);
-      const currentVal = Math.floor(easeOut * target);
-
-      counter.textContent = currentVal.toString();
-
-      if (progress < 1) {
-        requestAnimationFrame(updateCount);
-      } else {
-        counter.textContent = target.toString();
-      }
-    }
-
-    requestAnimationFrame(updateCount);
-  }
-
-  if ('IntersectionObserver' in window && !prefersReducedMotion) {
-    const counterObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          animateCounter(entry.target);
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.5 });
-
-    counterElements.forEach(counter => counterObserver.observe(counter));
-  } else {
-    counterElements.forEach(counter => {
-      counter.textContent = counter.getAttribute('data-target') || '0';
-    });
-  }
-
-  // ==========================================================================
-  // 7. TOAST NOTIFICATIONS & CLIPBOARD COPY
+  // 3. TOAST NOTIFICATIONS & CLIPBOARD COPY
   // ==========================================================================
   const toast = document.getElementById('toast-notification');
   const toastMessage = document.getElementById('toast-message');
@@ -543,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
-  // 8. CONTACT FORM VALIDATION & SENDING (Formspree)
+  // 4. CONTACT FORM VALIDATION & SENDING (Formspree)
   // ==========================================================================
   const contactForm = document.getElementById('contact-form');
   const nameInput = document.getElementById('full-name');
@@ -701,16 +375,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 9. SMOOTH SCROLL OFFSET CORRECTION FOR ANCHORS
+  // 5. PAGES: links between and inside the pages
   // ==========================================================================
-  // Pages: every menu button opens its own real address (/about, /skills, /experience, /results, /work, /contact)
-  // but swaps the page inside this same tab, so it stays instant. Each address also exists as its own file for search engines.
+  // Every page is its own file, so a link to another page is a normal page load and only links inside the
+  // same page scroll here. The standalone file (opened from disk) has every section and swaps pages in place.
   (function () {
     const root = document.documentElement;
     const R = window.FA_ROUTE;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const current = function () { return root.getAttribute('data-view'); };
-    function relayout() { void document.body.offsetHeight; window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll')); }   // scroll: refresh the active menu entry
+    function relayout() { void document.body.offsetHeight; window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll')); }
     function setMeta(view) {
       const m = R.meta[view || 'home'];
       if (!m) return;
@@ -728,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById(id);
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.pageYOffset - 80;
-      window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+      window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
     function showView(v, push, anchor) {
       const changed = current() !== v;
@@ -758,23 +431,20 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       const href = a.getAttribute('href') || '';
       if (a.classList.contains('back-to-top') && current()) {          // inside a page: just scroll up
-        e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return;
+        e.preventDefault(); e.stopImmediatePropagation(); window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }); return;
       }
       if (href === '#hero') { if (current()) { e.preventDefault(); if (R.fileMode) showHome(true); else window.location.href = '/'; } return; }
       if (href.charAt(0) !== '/' || href.charAt(1) === '/') return;    // anything that is not a page of this site
       const parts = href.split('#');
       const route = R.match(parts[0] || '/');
       if (!route) return;
-      // Each page is its own file with only its own content (better for Google and AI search),
-      // so a link to another page is a normal page load. Only links within the same page are handled here.
-      // The standalone file (opened from disk) still has every section, so it keeps swapping in place.
       if (!R.fileMode && (route.view || null) !== (current() || null)) return;
       e.preventDefault();
       const anchor = a.hasAttribute('data-own-scroll') ? '' : (parts[1] || '');
-      if (route.view === null) { if (current()) showHome(true); else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      if (route.view === null) { if (current()) showHome(true); else window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' }); return; }
       if (current() === route.view) {
         if (anchor) { scrollToId(anchor); try { history.replaceState({ view: route.view }, '', R.urlFor(route.view, anchor)); } catch (_) {} }
-        else window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        else window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         return;
       }
       showView(route.view, true, anchor);
@@ -807,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
-  // 10. INTERACTIVE 3D PERSPECTIVE PROFILE TILT & SPECULAR GLARE TRACKING
+  // 6. ABOUT PROFILE CARD: 3D tilt and light that follow the cursor
   // ==========================================================================
   const interactiveCards = document.querySelectorAll('.interactive-profile-card');
 
@@ -858,7 +528,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================================================
-  // 9. REELS CAROUSEL (3D perspective, drag / swipe / arrows / keyboard)
+  // 7. REELS CAROUSEL (3D perspective, drag / swipe / arrows / keyboard)
   // ==========================================================================
   // "View My Work" jumps straight to the Reels carousel and frames it nicely in the viewport
   (function initViewMyWork() {
@@ -1041,10 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function goTo(index, announce) {
-      const next = Math.max(0, Math.min(lastIndex, index));
-      if (next !== active) {
-        active = next;
-      }
+      active = Math.max(0, Math.min(lastIndex, index));
       updateState(announce !== false);
       layout(active);
     }
@@ -1066,7 +733,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nextBtn) nextBtn.addEventListener('click', () => goTo(active + 1));
 
     root.addEventListener('keydown', (e) => {
-      if (e.target && e.target.closest && e.target.closest('video')) return;
       if (e.key === 'ArrowLeft')  { e.preventDefault(); goTo(active - 1); }
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
       if (e.key === 'Home')       { e.preventDefault(); goTo(0); }
@@ -1078,12 +744,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (dragMoved && e.target.closest && e.target.closest('a')) e.preventDefault();
     }, true);
 
-    // ---- Cards: click a side card to bring it forward, play button starts the embed
+    // ---- Cards: click a side card to bring it forward
     cards.forEach((card, i) => {
-      card.addEventListener('click', (e) => {
-        if (dragMoved) return;
-        if (i !== active) { goTo(i); return; }
-      });
+      card.addEventListener('click', () => { if (!dragMoved && i !== active) goTo(i); });
     });
 
     // ---- Drag / swipe (pointer events: mouse, touch and pen). Vertical scrolling stays native (touch-action: pan-y).
@@ -1163,7 +826,7 @@ document.addEventListener('DOMContentLoaded', () => {
     cards.forEach(c => { c.style.transition = 'none'; });
     updateState(false);
     setTrackHeight();
-    const introEnabled = 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const introEnabled = 'IntersectionObserver' in window && !prefersReducedMotion;
     layout(active, introEnabled ? 0 : 1);                  // start hidden as a panorama when the intro will play
     if (introEnabled) root.classList.add('is-intro');
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1175,6 +838,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Replay on demand (the hero "View My Work" button dispatches this every time it is pressed)
     const startCard = active;
     let introObserver = null;
+    function openWhenSeen() {                              // open the carousel as soon as it scrolls into view (35% visible)
+      introObserver = new IntersectionObserver((entries) => {
+        if (entries.some(en => en.isIntersecting)) {
+          introObserver.disconnect();
+          playIntro();
+        }
+      }, { threshold: 0.35 });
+      introObserver.observe(root);
+    }
     root.addEventListener('reels:replay', () => {
       if (!introEnabled) return;
       if (introObserver) introObserver.disconnect();       // the first-view trigger is no longer needed
@@ -1186,31 +858,17 @@ document.addEventListener('DOMContentLoaded', () => {
       void root.offsetWidth;
       root.classList.add('is-intro');
       root.style.setProperty('--intro', '0');
-      // same trigger as the very first time: open the carousel as soon as it scrolls into view (35% visible)
-      if (introObserver) introObserver.disconnect();
-      introObserver = new IntersectionObserver((entries) => {
-        if (entries.some(en => en.isIntersecting)) {
-          introObserver.disconnect();
-          playIntro();
-        }
-      }, { threshold: 0.35 });
-      introObserver.observe(root);
+      openWhenSeen();
     });
 
-    if (introEnabled) {
-      introObserver = new IntersectionObserver((entries) => {
-        if (entries.some(en => en.isIntersecting)) {
-          introObserver.disconnect();
-          playIntro();
-        }
-      }, { threshold: 0.35 });
-      introObserver.observe(root);
-    }
+    if (introEnabled) openWhenSeen();
   })();
 
-  /* ---------- Skills icons: animate only while the section is on screen ----------
-     Adds .in-view to #skills when ~35% of the cards are visible and removes it once
-     they fully leave, so every visit plays the icon sequences from their very start. */
+  // ==========================================================================
+  // 8. SKILLS ICONS: animate only while the section is on screen
+  // ==========================================================================
+  // Adds .in-view to #skills when ~35% of the cards are visible and removes it once
+  // they fully leave, so every visit plays the icon sequences from their very start.
   (function initSkillsIconAnimations() {
     const section = document.getElementById('skills');
     if (!section) return;
@@ -1231,9 +889,8 @@ document.addEventListener('DOMContentLoaded', () => {
     observer.observe(target);
   })();
 
-
   // ==========================================================================
-  // STATIC ADS VIEWER (lightbox)
+  // 9. STATIC ADS VIEWER (lightbox)
   // ==========================================================================
   (function () {
     const grid = document.getElementById('ads-grid');
@@ -1290,7 +947,6 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.appendChild(cl); slots.push(cl);
       });
     }
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W = 0, CW = 230, SP = 250, R = 900, TOTAL = 0, off = 0, vel = 0, last = 0, raf = 0;
     let inView = false, hovering = false, dragging = false, moved = 0, lastX = 0, lastT = 0;
     const AUTO = -34;   // px per second (drift to the left)
@@ -1322,7 +978,7 @@ document.addEventListener('DOMContentLoaded', () => {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
       if (!dragging) {
-        const target = (reduce || hovering) ? 0 : AUTO;
+        const target = (prefersReducedMotion || hovering) ? 0 : AUTO;
         vel += (target - vel) * Math.min(1, dt * 3);   // ease back to drift speed
         off += vel * dt;
       }
