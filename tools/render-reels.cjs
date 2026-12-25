@@ -4,7 +4,7 @@ const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
 const list = src.match(/const portfolioVideos = (\[[\s\S]*?\n\]);/)[1];
 const esc = src.match(/const escapeHtml = [^\n]*;/)[0];
-const fn = src.match(/function videoCardHtml\([\s\S]*?\n    }\n/)[0];
+const fn = src.match(/function smallSet\([\s\S]*?\n    }\n/)[0] + src.match(/function videoCardHtml\([\s\S]*?\n    }\n/)[0];
 if (process.argv[3] === '--json') { process.stdout.write(JSON.stringify(eval(list).filter(v => v && v.title && v.instagramUrl))); process.exit(0); }
 const code = `const portfolioVideos = ${list};\n${esc}\n${fn}\n` + `
 const featuredIndex = Math.max(0, portfolioVideos.findIndex(v => v && v.featured));
@@ -15,5 +15,4 @@ portfolioVideos.forEach((video, i) => {
   out += '<article class="reel-card' + (isFeatured ? ' is-featured' : '') + '">' + videoCardHtml(video, isFeatured) + '</article>\\n';
 });
 out;`;
-// lazy-load the thumbnails so /work does not download all of them up front
-process.stdout.write(eval(code).replace(/<img class="reel-thumb" /g, '<img class="reel-thumb" loading="lazy" '));
+process.stdout.write(eval(code));

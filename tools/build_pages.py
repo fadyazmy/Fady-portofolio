@@ -136,8 +136,54 @@ for name, keep in PAGES.items():
     open(path, 'w', encoding='utf-8').write(head + body)
     print('built', name, len(head + body), 'bytes')
 
-# sitemap: every page, with the date in tools/seo.py
-urls = ''.join('  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n' % (seo.SITE, v[1], seo.UPDATED) for v in seo.PAGES.values())
+# 404 page: the site's bar, menu and footer around a short "page not found" message (not indexed)
+NOT_FOUND = '''    <section class="section notfound-section" id="notfound">
+      <div class="container">
+        <div class="section-header" data-reveal>
+          <span class="section-eyebrow">Error 404</span>
+          <h1 class="section-title">Page not found</h1>
+          <p class="section-subtitle">This page doesn't exist or has moved.</p>
+          <div class="section-rule"></div>
+        </div>
+        <div class="notfound-actions">
+          <a href="/" class="btn btn-primary">Back to Home</a>
+          <a href="/work" class="btn btn-secondary">View My Work</a>
+        </div>
+      </div>
+    </section>
+'''
+head = open(os.path.join(SITE, 'index.html'), encoding='utf-8').read().split('<body>')[0]
+head = re.sub(r'<title>.*?</title>', '<title>Page not found | Fady Azmy</title>', head, count=1)
+head = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, follow">', head, count=1)
+for pat in (r'<link rel="canonical"[^>]*>\n', r'<script type="application/ld\+json">.*?</script>\n'):
+    head = re.sub(pat, '', head, count=1, flags=re.S)
+head, n = re.subn(r"if \(window\.FA_ROUTE\.viewFromLocation\(\)\) return;\n\s*document\.documentElement\.classList\.add\('site-locked'\);",
+                  "document.documentElement.setAttribute('data-view', 'notfound');   // 404: no landing gate, only the message", head, count=1)
+assert n == 1
+body = BODY
+for marker in HOME_ONLY + ['id="' + x + '"' for x in SECTIONS] + EXTRA['ads']:
+    body = remove_element(body, marker)
+body = re.sub(r'[ \t]*<script src="/js/(exp|ct)\.js"></script>\n', '', body)
+footer = body.index('  </main>')
+body = body[:footer] + NOT_FOUND + body[footer:]
+open(os.path.join(SITE, '404.html'), 'w', encoding='utf-8').write(head + body)
+print('built 404.html')
+
+# sitemap: every page, with the date in tools/seo.py and the images it shows (helps Google Images)
+def page_images(file):
+    page = open(os.path.join(SITE, file), encoding='utf-8').read().split('<body>', 1)[1]
+    seen = []
+    for src in re.findall(r'<img[^>]*?\ssrc="(/images/[^"]+)"', page):
+        if src not in seen and '-480.' not in src:
+            seen.append(src)
+    return seen
+
+
+urls = ''
+for v in seo.PAGES.values():
+    imgs = ''.join('    <image:image>\n      <image:loc>%s%s</image:loc>\n    </image:image>\n' % (seo.SITE, src) for src in page_images(v[0]))
+    urls += '  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n%s  </url>\n' % (seo.SITE, v[1], seo.UPDATED, imgs)
 open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8').write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+    'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + urls + '</urlset>\n')
 print('built sitemap.xml')

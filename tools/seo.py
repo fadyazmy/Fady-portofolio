@@ -6,50 +6,66 @@ build_pages.py writes these into each page's <head>. Change the text here, then 
 import json
 
 SITE = 'https://fadyazmy.com'
-UPDATED = '2026-12-21'          # change when the content changes (also used in sitemap.xml)
+UPDATED = '2026-12-25'          # change when the content changes (also used in sitemap.xml)
 
 PAGES = {
     # view: (file, path, title, description)
     'home': ('index.html', '/', 'Fady Azmy | Social Media Manager in Cairo, Egypt',
-             'Fady Azmy is a Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ad creatives have generated 45M+ views and helped drive 114M+ EGP in real estate sales.'),
+             'Fady Azmy, Social Media Manager in Cairo, Egypt. Since 2024 his short-form videos and ads have generated 45M+ views and 114M+ EGP in real estate sales.'),
     'about': ('about.html', '/about', 'About Fady Azmy | Social Media Manager in Cairo, Egypt',
-              'Fady Azmy started as a content creator in 2024 and has generated 45 million+ views since. Today he is a Social Media Manager in Cairo, Egypt, working across content, media buying and e-commerce.'),
+              'Fady Azmy started as a content creator in 2024 and has generated 45M+ views since. Today he is a Social Media Manager in Cairo, Egypt.'),
     'skills': ('skills.html', '/skills', 'Skills | Fady Azmy, Social Media Manager',
-               "Fady Azmy's skills: funnel-driven content, short-form video production, CapCut, Premiere Pro and AI creative tools, paid social strategy, campaign structuring and creative testing."),
+               "Fady Azmy's skills: funnel-driven content, short-form video, CapCut, Premiere Pro, AI creative tools, paid social strategy and creative testing."),
     'experience': ('experience.html', '/experience', 'Experience | Fady Azmy, Social Media Manager',
-                   "Fady Azmy's work history since 2024: Social Media Manager at Golden Way Real Estate, media buyer for the men's fashion brand Orin, and content creator at Digital Growth Agency and Crocodile Agency in Cairo."),
+                   "Fady Azmy's work since 2024: Social Media Manager at Golden Way Real Estate, media buyer for Orin, and content creator at two Cairo agencies."),
     'projects': ('results.html', '/results', 'Results | Fady Azmy, Social Media Manager',
-                 'Results by Fady Azmy, including short-form content that generated 1.5M+ views for Afandina Cars Showroom, and work for El Qady Auto and real estate developers.'),
-    'work': ('work.html', '/work', 'Reels & Static Ads | Fady Azmy, Social Media Manager',
-             'Short-form reels and real estate static ad designs by Fady Azmy, Social Media Manager in Cairo, created for performance campaigns.'),
+                 'Results by Fady Azmy: 35M+ views for Golden Way Real Estate, a 16M+ view reel, 1.5M+ views for Afandina Cars Showroom and more.'),
+    'work': ('work.html', '/work', 'Reels, Static Ads & Websites | Fady Azmy, Social Media Manager',
+             'Short-form reels, real estate static ad designs and websites by Fady Azmy, Social Media Manager in Cairo, made for performance campaigns.'),
     'contact': ('contact.html', '/contact', 'Contact Fady Azmy | Social Media Manager',
                 'Contact Fady Azmy in Cairo, Egypt by email, phone, LinkedIn or Instagram, or send a direct message.'),
 }
-NAMES = {'about': 'About', 'skills': 'Skills', 'experience': 'Experience', 'projects': 'Results', 'work': 'Reels & Ads', 'contact': 'Contact'}
-KEYWORDS = 'Fady Azmy, Social Media Manager, Social Media Manager Cairo, Real Estate Marketing, Meta Ads, Performance Marketing, Short-Form Video, Content Creator, Egypt'
+NAMES = {'about': 'About', 'skills': 'Skills', 'experience': 'Experience', 'projects': 'Results', 'work': 'Work', 'contact': 'Contact'}
+KEYWORDS = 'Fady Azmy, Fadi Azmy, فادي عزمي, Social Media Manager, Social Media Manager Cairo, Social Media Manager Egypt, Media Buyer, Real Estate Marketing, Meta Ads, Performance Marketing, Short-Form Video, Content Creator, Egypt'
 
 PERSON_ID = SITE + '/#person'
 WEBSITE_ID = SITE + '/#website'
 
 PERSON = {
     '@type': 'Person', '@id': PERSON_ID,
-    'name': 'Fady Azmy', 'alternateName': 'Fadi Azmy',
-    'url': SITE + '/', 'image': SITE + '/images/fady-azmy.jpg',
+    'name': 'Fady Azmy', 'alternateName': ['Fadi Azmy', 'فادي عزمي'],
+    'url': SITE + '/',
+    'image': {'@type': 'ImageObject', 'url': SITE + '/images/fady-azmy.jpg', 'caption': 'Fady Azmy, Social Media Manager in Cairo, Egypt'},
     'jobTitle': 'Social Media Manager',
     'description': 'Social Media Manager in Cairo, Egypt, working in digital marketing since 2024. His short-form videos have generated 45M+ views across platforms.',
     'email': 'mailto:fadyazmy012@gmail.com', 'telephone': '+201274337749',
     'address': {'@type': 'PostalAddress', 'addressLocality': 'Cairo', 'addressCountry': 'EG'},
+    'homeLocation': {'@type': 'City', 'name': 'Cairo', 'containedInPlace': {'@type': 'Country', 'name': 'Egypt'}},
+    'nationality': {'@type': 'Country', 'name': 'Egypt'},
+    'knowsLanguage': [{'@type': 'Language', 'name': 'Arabic', 'alternateName': 'ar'}, {'@type': 'Language', 'name': 'English', 'alternateName': 'en'}],
     'worksFor': [
         {'@type': 'Organization', 'name': 'Golden Way Real Estate', 'address': {'@type': 'PostalAddress', 'addressLocality': 'New Cairo', 'addressCountry': 'EG'}},
         {'@type': 'Organization', 'name': 'Orin', 'description': "Men's fashion brand"},
     ],
-    'hasOccupation': {'@type': 'Occupation', 'name': 'Social Media Manager', 'occupationLocation': {'@type': 'City', 'name': 'Cairo'}},
-    'knowsAbout': ['Social media management', 'Content strategy', 'Short-form video production', 'Meta Ads', 'Performance marketing',
-                   'Creative testing', 'Conversion tracking', 'Real estate marketing', 'E-commerce'],
+    'hasOccupation': {'@type': 'Occupation', 'name': 'Social Media Manager', 'occupationLocation': {'@type': 'City', 'name': 'Cairo'},
+                      'skills': 'Content strategy, short-form video, Meta Ads media buying, creative testing, conversion tracking, web design'},
+    'knowsAbout': ['Social media management', 'Social media marketing', 'Content strategy', 'Short-form video production', 'Meta Ads',
+                   'Media buying', 'Performance marketing', 'Creative testing', 'Conversion tracking', 'Real estate marketing',
+                   'E-commerce', 'Web design'],
+    'makesOffer': [{'@type': 'Offer', 'itemOffered': {'@type': 'Service', 'name': n, 'areaServed': {'@type': 'Country', 'name': 'Egypt'}}}
+                   for n in ('Social media management', 'Short-form video content', 'Meta Ads media buying', 'Website design and development')],
     'sameAs': ['https://www.linkedin.com/in/fadiazmy/', 'https://www.instagram.com/fadiiazmy/'],
 }
 WEBSITE = {'@type': 'WebSite', '@id': WEBSITE_ID, 'url': SITE + '/', 'name': 'Fady Azmy',
            'description': 'Portfolio of Fady Azmy, Social Media Manager in Cairo, Egypt.', 'inLanguage': 'en', 'publisher': {'@id': PERSON_ID}}
+
+# The websites in the Websites I Built section on /work (keep in step with tools/site-body.html)
+WEBSITES = [
+    {'name': 'Rymss Tech', 'url': 'https://www.rymss-tech.com/', 'inLanguage': ['en', 'ar'],
+     'image': SITE + '/images/sites/rymss-tech-website-desktop.webp',
+     'description': 'Bilingual English and Arabic website for an engineering company that supplies, installs and maintains '
+                    'heat pumps for swimming pools and hot water across Egypt. Designed and built by Fady Azmy.'},
+]
 
 # The Questions & Answers on /about (keep identical to the text in tools/site-body.html)
 FAQ = [
@@ -87,10 +103,13 @@ def schema(view, videos=None):
         graph.append({'@type': 'FAQPage', '@id': url + '#faq', 'isPartOf': {'@id': url + '#webpage'},
                       'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]})
     if view == 'work' and videos:
-        page['mainEntity'] = {'@type': 'ItemList', 'itemListElement': [
+        items = [
             {'@type': 'ListItem', 'position': i + 1, 'item': {
                 '@type': 'VideoObject', 'name': v['title'],
                 'description': 'Short-form video by Fady Azmy, Social Media Manager' + (': ' + v['views'] if v.get('views') else '') + '.',
                 'thumbnailUrl': SITE + v['thumbnail'], 'url': v['instagramUrl'], 'creator': {'@id': PERSON_ID}}}
-            for i, v in enumerate(videos)]}
+            for i, v in enumerate(videos)]
+        items += [{'@type': 'ListItem', 'position': len(items) + i + 1, 'item': dict(w, **{'@type': 'WebSite', 'creator': {'@id': PERSON_ID}})}
+                  for i, w in enumerate(WEBSITES)]
+        page['mainEntity'] = {'@type': 'ItemList', 'itemListElement': items}
     return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':'))
