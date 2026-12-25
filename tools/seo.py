@@ -6,6 +6,7 @@ build_pages.py writes these into each page's <head>. Change the text here, then 
 import json
 
 SITE = 'https://fadyazmy.com'
+GOOGLE_VERIFY = '7JCmOQqUWk6QtILqZVaeP1xw--6JIThMZctl33En6hA'   # Google Search Console ownership (keep it)
 UPDATED = '2026-12-25'          # change when the content changes (also used in sitemap.xml)
 
 PAGES = {

@@ -101,6 +101,9 @@ def set_head(head, view):
     sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="' + d + '">')
     sub(r'<meta name="twitter:title" content="[^"]*">', '<meta name="twitter:title" content="' + t + '">')
     sub(r'<meta name="twitter:description" content="[^"]*">', '<meta name="twitter:description" content="' + d + '">')
+    if 'google-site-verification' not in head:   # Google Search Console ownership check (code in tools/seo.py)
+        head = head.replace('<meta name="robots"', '<meta name="google-site-verification" content="">\n  <meta name="robots"', 1)
+    sub(r'<meta name="google-site-verification" content="[^"]*">', '<meta name="google-site-verification" content="' + seo.GOOGLE_VERIFY + '">')
     if 'application/ld+json' not in head:   # pages that had no schema yet: add it after the Apple touch icon
         head = head.replace('<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<script type="application/ld+json"></script>\n', 1)
     sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + seo.schema(view, VIDEOS).replace('</', '<\\/') + '</script>')
