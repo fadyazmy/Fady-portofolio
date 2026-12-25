@@ -169,8 +169,21 @@ body = body[:footer] + NOT_FOUND + body[footer:]
 open(os.path.join(SITE, '404.html'), 'w', encoding='utf-8').write(head + body)
 print('built 404.html')
 
-# sitemap: every page, with the date in tools/seo.py
-urls = ''.join('  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n  </url>\n' % (seo.SITE, v[1], seo.UPDATED) for v in seo.PAGES.values())
+# sitemap: every page, with the date in tools/seo.py and the images it shows (helps Google Images)
+def page_images(file):
+    page = open(os.path.join(SITE, file), encoding='utf-8').read().split('<body>', 1)[1]
+    seen = []
+    for src in re.findall(r'<img[^>]*?\ssrc="(/images/[^"]+)"', page):
+        if src not in seen and '-480.' not in src:
+            seen.append(src)
+    return seen
+
+
+urls = ''
+for v in seo.PAGES.values():
+    imgs = ''.join('    <image:image>\n      <image:loc>%s%s</image:loc>\n    </image:image>\n' % (seo.SITE, src) for src in page_images(v[0]))
+    urls += '  <url>\n    <loc>%s%s</loc>\n    <lastmod>%s</lastmod>\n%s  </url>\n' % (seo.SITE, v[1], seo.UPDATED, imgs)
 open(os.path.join(SITE, 'sitemap.xml'), 'w', encoding='utf-8').write(
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+    'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + urls + '</urlset>\n')
 print('built sitemap.xml')

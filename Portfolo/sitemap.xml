@@ -1,31 +1,133 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://fadyazmy.com/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/hx/fady-azmy-portrait-cutout.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/a-message-to-my-manager-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/sites/rymss-tech-website-desktop.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/sites/rymss-tech-website-mobile.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/about</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/skills</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/experience</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/results</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/work</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/silversands-ora-real-estate-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/disney-land-campaign-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/vea-ilcazar-real-estate-campaign-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/aurhanz-cafe-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/elkady-auto-working-shoots-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/afandina-motors-tucson-n-line-2025-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/easy-with-elkady-auto-campaign-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/marq-gardens-real-estate-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/the-dream-house-real-estate-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/unreasonable-client-demands-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/a-message-to-my-manager-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/so-called-senior-sales-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/christmas-2026-part-2-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/mountain-view-1-1-campaign-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/alamein-city-towers-real-estate-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/thumbs/orin-store-traffic-campaign-reel.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/ads/creektown-real-estate-static-ad.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/ads/hydepark-real-estate-static-ad.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/ads/jayd-real-estate-static-ad.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/ads/mayan-real-estate-static-ad.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/ads/la-mirada-real-estate-static-ad.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/sites/rymss-tech-website-desktop.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/sites/rymss-tech-website-mobile.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://fadyazmy.com/contact</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image>
+      <image:loc>https://fadyazmy.com/images/fady-azmy-social-media-manager.webp</image:loc>
+    </image:image>
   </url>
 </urlset>
