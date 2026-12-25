@@ -106,9 +106,10 @@ def schema(view, videos=None):
     if view == 'work' and videos:
         items = [
             {'@type': 'ListItem', 'position': i + 1, 'item': {
-                '@type': 'VideoObject', 'name': v['title'],
+                # CreativeWork, not VideoObject: Google needs an upload date and a video file for VideoObject, which the reels don't have here
+                '@type': 'CreativeWork', 'genre': 'Short-form video', 'name': v['title'],
                 'description': 'Short-form video by Fady Azmy, Social Media Manager' + (': ' + v['views'] if v.get('views') else '') + '.',
-                'thumbnailUrl': SITE + v['thumbnail'], 'url': v['instagramUrl'], 'creator': {'@id': PERSON_ID}}}
+                'image': SITE + v['thumbnail'], 'url': v['instagramUrl'], 'creator': {'@id': PERSON_ID}}}
             for i, v in enumerate(videos)]
         items += [{'@type': 'ListItem', 'position': len(items) + i + 1, 'item': dict(w, **{'@type': 'WebSite', 'creator': {'@id': PERSON_ID}})}
                   for i, w in enumerate(WEBSITES)]
