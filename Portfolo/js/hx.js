@@ -50,7 +50,7 @@
       'float e=fb(q*1.6)+.45*fb(q*.6+3.1);float L=e*15.;float f=fract(L);' +
       (der ? 'float w=fwidth(L)*1.15;' : 'float w=.03;') +
       'float d=min(f,1.-f);float ln=1.-smoothstep(w*.6,w*1.6,d);' +
-      'float maj=step(.5,fract(floor(L)/4.+.01))*0.;float major=1.-step(.01,abs(mod(floor(L+.5),5.)));' +
+      'float major=1.-step(.01,abs(mod(floor(L+.5),5.)));' +
       'float fade=exp(-t*.12)*smoothstep(-.02,-.12,rd.y);' +
       'float a=ln*fade*(.24+.3*major)*(.7+.3*V);' +
       'vec3 col=mix(vec3(0.,.36,.22),vec3(0.,.9,.6),D);' +
@@ -105,15 +105,13 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     if (RM) { draw(t0); window.addEventListener('scroll', function () { draw(performance.now()); }, { passive: true }); window.addEventListener('resize', function () { draw(performance.now()); }); new MutationObserver(function () { draw(performance.now()); }).observe(root, { attributes: true }); }
-    else { var n = 0; (function loop(now) { n++; var every = now < busyUntil ? (TOUCH ? 2 : 1) : (TOUCH ? 3 : 2); if (!document.hidden && n % every === 0) draw(now); requestAnimationFrame(loop); })(t0); }
+    else { var n = 0; (function loop(now) { n++; var every = now < busyUntil ? (TOUCH ? 2 : 1) : (TOUCH ? 3 : 2); if (!document.hidden && n % every === 0 && !root.classList.contains('xp-intro-cover')) draw(now); requestAnimationFrame(loop); })(t0); }
     return { back: back };
   })();
 
   if (!hxRoot) return;
 
-  /* ------------------------------------------------------------------ bar: theme + menu */
-  var themeBtn = hxRoot.querySelector('.hx-theme');
-  if (themeBtn) themeBtn.addEventListener('click', function () { var t = document.getElementById('theme-toggle'); if (t) t.click(); });
+  /* ------------------------------------------------------------------ bar + menu (the theme buttons are handled in script.js) */
   var burger = document.getElementById('hx-burger'), menu = document.getElementById('hx-menu');
   function setMenu(open) {
     hxRoot.classList.toggle('menu-open', open);
@@ -128,15 +126,13 @@
     var map = { home: '/', about: '/about', skills: '/skills', experience: '/experience', projects: '/results', contact: '/contact' };
     [].slice.call(menu.querySelectorAll('a')).forEach(function (a) {
       var href = a.getAttribute('href'), cur;
-      if (view === 'work') cur = href === (/#ads/.test(hash) ? '/work#ads' : '/work#reels');
+      if (view === 'work') cur = href === (/#ads/.test(hash) ? '/work#ads' : /#sites/.test(hash) ? '/work#sites' : '/work#reels');
       else cur = href === (map[view] || (fileMode ? '' : path));
       a.classList.toggle('is-current', !!cur);
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
   burger.addEventListener('click', function () { markCurrent(); setMenu(!hxRoot.classList.contains('menu-open')); });
-  var menuTheme = menu.querySelector('.hx-menu-theme');
-  if (menuTheme) menuTheme.addEventListener('click', function () { var t = document.getElementById('theme-toggle'); if (t) t.click(); });
   menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   window.addEventListener('popstate', function () { if (hxRoot.classList.contains('menu-open')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hxRoot.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
@@ -171,13 +167,40 @@
     adsRun.innerHTML = html + html;
   } else if (adsRun) { adsRun.closest('.hx-ads').style.display = 'none'; }
 
+  /* websites on home: the featured card is written in by tools/build_pages.py; the standalone file copies it from #sites */
+  var sitesBox = document.getElementById('hx-sites-feature');
+  if (sitesBox && !sitesBox.querySelector('.site-card')) {
+    var srcCard = document.querySelector('#sites .site-card[data-featured]') || document.querySelector('#sites .site-card');
+    if (srcCard) { var cl = srcCard.cloneNode(true); cl.removeAttribute('data-reveal'); cl.removeAttribute('data-featured'); cl.classList.remove('revealed', 'gsap-reveal'); cl.removeAttribute('style'); [].slice.call(cl.querySelectorAll('.site-num, .site-desc, .site-tags')).forEach(function (n) { n.remove(); }); sitesBox.appendChild(cl); }
+    else sitesBox.closest('.hx-sites').style.display = 'none';
+  }
+  if (sitesBox) {
+    var sitesSec = sitesBox.closest('.hx-sites');
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) sitesSec.classList.add('is-in'); else if (e.boundingClientRect.top > 0) sitesSec.classList.remove('is-in'); });
+    }, { rootMargin: '0px 0px -18% 0px' }).observe(sitesSec);
+    else sitesSec.classList.add('is-in');
+  }
+
   /* ------------------------------------------------------------------ portrait: halo, reveal mask */
   var stage = document.getElementById('hx-stage'), pin = stage.querySelector('.hx-pin');
   var photo = document.getElementById('hx-photo'), lens = document.getElementById('hx-lens'), halo = document.querySelector('#hx-face .hx-halo');
   var cv = document.getElementById('hx-reveal'), ctx = cv.getContext('2d');
   var mk = document.createElement('canvas'), mx = mk.getContext('2d');
   var fog = document.createElement('canvas'), fx = fog.getContext('2d');
-  var alt = new Image(); alt.decoding = 'async'; alt.src = document.getElementById('hx-base').getAttribute('data-alt');
+  var base = document.getElementById('hx-base');
+  var alt = new Image(); alt.decoding = 'async'; alt.src = base.getAttribute('data-alt');
+  /* opening: once the photo is ready it rises gently from below with a fade, together with the glass ring and frame.
+     Played from here and not as a CSS animation: ScrollTrigger moves the pinned scene in the page on every refresh, and that restarts CSS animations */
+  function rise() {
+    stage.classList.add('is-open');
+    if (RM) return;
+    [base, halo, lens].forEach(function (el) {
+      el.animate({ opacity: [0, getComputedStyle(el).opacity], translate: ['0 clamp(60px, 11vh, 110px)', '0 0'] },
+        { duration: 1500, easing: 'cubic-bezier(.22,.7,.2,1)' });
+    });
+  }
+  if (base.decode) base.decode().then(rise, rise); else rise();
   var W = 0, H = 0;
   function makeFog() {                                                       // grey smoke seen where the mask passes over empty background
     fog.width = 320; fog.height = 180;
@@ -281,9 +304,9 @@
     var w = window.innerWidth, h = Math.max(window.innerHeight, TOUCH ? (window.screen && screen.height) || 0 : 0);
     if (w === pxW && h <= pxH) return;                /* height-only change (address bar): keep the grid */
     pxW = w; pxH = h;
-    px.width = Math.round(w * DPR); px.height = Math.round(h * DPR); px.style.height = h + 'px';
-    var cs = (window.innerWidth < 760 ? 34 : 54) * DPR;
-    COLS = Math.ceil(px.width / cs); ROWS = Math.ceil(px.height / cs); cells = [];
+    var cs = w < 760 ? 34 : 54;
+    COLS = Math.ceil(w / cs); ROWS = Math.ceil(h / cs); cells = [];
+    px.width = COLS; px.height = ROWS; px.style.height = h + 'px';            // one canvas pixel per square, enlarged by CSS: a full-size canvas redrawn on every scroll step stuttered
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
       var bias = (ROWS - 1 - y) / ROWS;                                     // fills from the bottom up
       cells.push({ x: x, y: y, k: clamp(bias * .55 + Math.random() * .45, 0, 1), g: Math.random() });
@@ -295,12 +318,12 @@
     lastP = p;
     if (p <= 0.001) { px.style.display = 'none'; return; }
     px.style.display = 'block';
-    var cw = px.width / COLS, ch = px.height / ROWS;
-    pctx.clearRect(0, 0, px.width, px.height);
+    pctx.clearRect(0, 0, COLS, ROWS);
     for (var i = 0; i < cells.length; i++) {
-      var c = cells[i], th = c.k;
-      if (p >= th) { pctx.fillStyle = '#050807'; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
-      else if (p > th - .07) { pctx.fillStyle = c.g > .5 ? 'rgba(0,229,153,.55)' : 'rgba(120,128,125,.7)'; pctx.fillRect(Math.floor(c.x * cw), Math.floor(c.y * ch), Math.ceil(cw), Math.ceil(ch)); }
+      var c = cells[i];
+      if (p <= c.k - .07) continue;
+      pctx.fillStyle = p >= c.k ? '#050807' : c.g > .5 ? 'rgba(0,229,153,.55)' : 'rgba(120,128,125,.7)';
+      pctx.fillRect(c.x, c.y, 1, 1);
     }
   }
   pxSize(); window.addEventListener('resize', pxSize);
@@ -338,10 +361,46 @@
   var sig = hxRoot.querySelector('#hx-sig path'), sigLen = sig.getTotalLength();
   sig.style.strokeDasharray = sigLen; sig.style.strokeDashoffset = sigLen;
   var rows = [].slice.call(hxRoot.querySelectorAll('.hx-row'));
-  var line = hxRoot.querySelector('.hx-chart-line'), lineLen = line.getTotalLength();
-  line.style.strokeDasharray = lineLen; line.style.strokeDashoffset = lineLen;
 
-  var mm = gsap.matchMedia();
+  /* growth line: redrawing its glow on every scroll step is what stuttered here, most of all on phones. So the line and its glow are
+     painted once into a picture, and scrolling only slides a window open over it (two transforms, nothing is repainted) */
+  var growth = (function () {
+    var chart = document.getElementById('hx-chart'), svg = chart.querySelector('svg'), line = svg.querySelector('.hx-chart-line'), glow = svg.querySelector('#hxGlow');
+    var win = document.createElement('div'), cv = document.createElement('canvas'), total = line.getTotalLength();
+    win.className = 'hx-chart-draw'; win.appendChild(cv); chart.appendChild(win);
+    line.style.display = 'none';
+    var pts = [], STEPS = 240, w = 0, h = 0, dpr = 0, len = [], q = 0, job = 0;
+    for (var i = 0; i <= STEPS; i++) pts.push(line.getPointAtLength(total * i / STEPS));
+    function show() {                                          /* q: 0 = nothing drawn, 1 = the whole line */
+      if (!w) return;
+      var want = q * Math.max(total, len[STEPS]), k = 0, x = w;
+      if (want < len[STEPS]) {
+        while (len[k + 1] < want) k++;
+        x = lerp(pts[k].x, pts[k + 1].x, (want - len[k]) / (len[k + 1] - len[k])) * w / 1000;
+      }
+      var off = w - Math.round(x * dpr) / dpr;
+      win.style.visibility = q > 0 ? 'visible' : 'hidden';
+      win.style.transform = 'translate3d(' + -off + 'px,0,0)'; cv.style.transform = 'translate3d(' + off + 'px,0,0)';
+    }
+    function paint() {
+      var nw = chart.offsetWidth, nh = chart.offsetHeight, nd = Math.min(window.devicePixelRatio || 1, 3);
+      if (!nw || !nh || (nw === w && nh === h && nd === dpr)) return;
+      w = nw; h = nh; dpr = nd; len = [0];
+      for (var i = 1; i <= STEPS; i++) len.push(len[i - 1] + Math.hypot((pts[i].x - pts[i - 1].x) * w / 1000, (pts[i].y - pts[i - 1].y) * h / 420));
+      var pad = Math.ceil(h * .08), W = Math.round(w * dpr), H = Math.round((h + pad * 2) * dpr), id = ++job, img = new Image(), cs = getComputedStyle(line);
+      win.style.top = -pad + 'px'; win.style.height = h + pad * 2 + 'px';
+      img.onload = function () { if (id !== job) return; cv.width = W; cv.height = H; cv.getContext('2d').drawImage(img, 0, 0, W, H); };
+      img.onerror = function () { if (id !== job) return; win.style.display = 'none'; line.style.display = ''; };       /* never leave the chart without its line */
+      img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><svg y="' + pad * dpr + '" width="' + W + '" height="' + h * dpr +
+        '" viewBox="0 0 1000 420" preserveAspectRatio="none" overflow="visible">' + new XMLSerializer().serializeToString(glow) +
+        '<path d="' + line.getAttribute('d') + '" fill="none" stroke="' + cs.stroke + '" stroke-width="' + parseFloat(cs.strokeWidth) * dpr + '" vector-effect="non-scaling-stroke" filter="url(#hxGlow)"/></svg></svg>');
+      show();
+    }
+    paint(); ST.addEventListener('refresh', paint);
+    return { get q() { return q; }, set q(v) { q = v; show(); } };
+  })();
+
+  var stageST = null, mm = gsap.matchMedia();
   mm.add({ mob: '(max-width: 760px)', desk: '(min-width: 761px)' }, function (c) {
     var mob = c.conditions.mob;
 
@@ -355,7 +414,7 @@
           pxDraw(self.progress > .86 ? (self.progress - .86) / .14 : 0);
         } }
     });
-    window.__hxST = window.__hxST || {}; window.__hxST.stage = s1.scrollTrigger;
+    stageST = s1.scrollTrigger;
     s1.to('.hx-next, .hx-hint, .hx-scroll', { autoAlpha: 0, y: 24, duration: .2 }, 0)
       .to('.hx-reveal, #hx-face', { autoAlpha: 0, duration: .18 }, 0)
       .to(photo, { scale: mob ? .56 : .4, y: function () { var s = mob ? .56 : .4, h = photo.offsetHeight, ph = pin.clientHeight; return -(ph - h * s) / 2 + (mob ? -10 : 0); }, duration: 1 }, 0)
@@ -372,21 +431,24 @@
     var feat = document.getElementById('hx-feature');
     var fpin = feat.querySelector('.hx-pin');
     var lines = feat.querySelectorAll('.hx-stack-l');
+    /* held in place by the browser itself (position: sticky): pinning from script grabbed the section up to 30px early, a visible jolt on touch scrolling */
+    function room() { feat.style.height = fpin.offsetHeight + window.innerHeight * 2.3 + 'px'; }
+    gsap.set(fpin, { position: 'sticky', top: 0 });
+    room(); ST.addEventListener('refreshInit', room);
     var s2 = gsap.timeline({
       defaults: { ease: 'power3.out' },
-      scrollTrigger: { trigger: feat, start: 'top top', end: '+=230%', scrub: .8, pin: fpin, anticipatePin: 1 }
+      scrollTrigger: { trigger: feat, start: 'top top', end: '+=230%', scrub: .8 }
     });
     ST.create({ trigger: feat, start: 'top bottom', end: 'top 25%', onUpdate: function (self) { if (self.progress > 0) pxDraw(1 - self.progress); }, onLeave: function () { pxDraw(0); } });
     gsap.set(feat.querySelectorAll('.hx-stack-l'), { yPercent: 105 });
     gsap.set(feat.querySelectorAll('.hx-ghost'), { yPercent: -105 });
     gsap.set(feat.querySelector('.hx-eyebrow'), { autoAlpha: 0 });
     gsap.set('.hx-stats > div', { autoAlpha: 0, y: 30 });
-    window.__hxST.feat = s2.scrollTrigger;
     s2.to({}, { duration: .05 })
       .to(feat.querySelector('.hx-eyebrow'), { autoAlpha: 1, duration: .2 }, .2)
       .to(lines, { yPercent: 0, duration: .5, stagger: .1 }, .25)
       .to(feat.querySelectorAll('.hx-ghost'), { yPercent: 105, duration: .6, stagger: .1, ease: 'power2.inOut' }, .3)
-      .to(line, { strokeDashoffset: 0, duration: 1, ease: 'none' }, .35)
+      .fromTo(growth, { q: 0 }, { q: 1, duration: 1, ease: 'none' }, .35)
       .to('.hx-chart-dot', { opacity: 1, duration: .1 }, 1.3)
       .to('.hx-chart-fill', { opacity: 1, duration: .5 }, 1.2)
       .to('.hx-feat-head', { y: mob ? -40 : -70, scale: .72, duration: .6, ease: 'power2.inOut' }, 1.35)
@@ -394,14 +456,17 @@
       .to('.hx-stats > div', { autoAlpha: 1, y: 0, duration: .4, stagger: .08 }, 1.5);
     stats.forEach(function (dd, i) {
       [].slice.call(dd.querySelectorAll('.col')).forEach(function (col) {
-        s2.fromTo(col, { y: 0 }, { y: function () { return -(col.children.length - 1) * dd.clientHeight; }, duration: .7, ease: 'power3.out' }, 1.55 + i * .08);
+        var n = col.children.length, at = 1.55 + i * .08;
+        /* phones: move by a share of the column's own height, because clientHeight is rounded and the error adds up over every digit */
+        if (mob) s2.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (n - 1) / n, duration: .7, ease: 'power3.out' }, at);
+        else s2.fromTo(col, { y: 0 }, { y: function () { return -(n - 1) * dd.clientHeight; }, duration: .7, ease: 'power3.out' }, at);
       });
     });
     s2.to({}, { duration: .4 });
 
     /* 3. top reel: the phone passes across the outlined number */
     var nums = document.getElementById('hx-numbers');
-    window.__hxST.nums = gsap.timeline({ scrollTrigger: { trigger: nums, start: 'top top', end: '+=' + (mob ? 110 : 140) + '%', scrub: .6, pin: nums.querySelector('.hx-num-sticky'), anticipatePin: 1 } })
+    gsap.timeline({ scrollTrigger: { trigger: nums, start: 'top top', end: '+=' + (mob ? 110 : 140) + '%', scrub: .6, pin: nums.querySelector('.hx-num-sticky'), anticipatePin: 1 } })
       .fromTo('.hx-big', { scale: 1.15, opacity: .4 }, { scale: .92, opacity: 1, ease: 'none', duration: 1 }, 0)
       .fromTo('#hx-phone', { x: function () { return window.innerWidth * .7; }, rotate: 12, rotateY: -35 },
         { x: function () { return -window.innerWidth * .7; }, rotate: -10, rotateY: 35, ease: 'none', duration: 1 }, 0)
@@ -428,13 +493,13 @@
         cd.style.opacity = (1 - Math.abs(a) * .45).toFixed(3);
       }
     }
-    window.__hxST.works = gsap.to(track, {
+    gsap.to(track, {
       x: function () { return -dist(); }, ease: 'none',
       scrollTrigger: { trigger: works, start: 'top top', end: function () { return '+=' + Math.max(window.innerHeight, dist()); }, scrub: .7, pin: wpin, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: function (self) { bar.style.transform = 'scaleX(' + self.progress.toFixed(4) + ')'; turn(); }, onRefresh: function () { measure(); turn(); } }
     }).scrollTrigger;
     turn();
-    return function () { pxDraw(0); };
+    return function () { pxDraw(0); ST.removeEventListener('refreshInit', room); feat.style.height = ''; };
   });
 
   /* ------------------------------------------------------------------ finale: name, role, bio and buttons at the end of the home page */
@@ -486,7 +551,7 @@
     clearTimeout(refreshT);
     refreshT = setTimeout(function () {
       size(); ST.refresh();
-      var sp = window.__hxST && window.__hxST.stage ? window.__hxST.stage.progress : 0;   // redraw the wipe for where the page really is
+      var sp = stageST ? stageST.progress : 0;   // redraw the wipe for where the page really is
       pxDraw(onHome() && sp > .86 && sp < 1 ? (sp - .86) / .14 : 0);
     }, 60);
   }).observe(root, { attributes: true, attributeFilter: ['class', 'data-view'] });

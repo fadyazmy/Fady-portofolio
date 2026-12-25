@@ -14,15 +14,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, 'Portfolo')
 BODY = open(os.path.join(ROOT, 'tools', 'site-body.html'), encoding='utf-8').read()
 
-HOME_ONLY = ['id="hx-stage"', 'id="hx-feature"', 'id="hx-numbers"', 'id="hx-works"', 'class="hx-ads"', 'id="hero"']
-SECTIONS = ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'contact']
+HOME_ONLY = ['id="hx-stage"', 'id="hx-feature"', 'id="hx-numbers"', 'id="hx-works"', 'class="hx-ads"', 'class="hx-sites"', 'id="hero"']
+SECTIONS = ['about', 'skills', 'experience', 'projects', 'reels', 'ads', 'sites', 'contact']
 PAGES = {  # file -> sections it keeps (None = home)
     'index.html': None,
     'about.html': ['about'],
     'skills.html': ['skills'],
     'experience.html': ['experience'],
     'results.html': ['projects'],
-    'work.html': ['reels', 'ads'],
+    'work.html': ['reels', 'ads', 'sites'],
     'contact.html': ['contact'],
 }
 EXTRA = {'ads': ['id="ad-lightbox"']}  # parts that belong to a section but live outside it
@@ -59,6 +59,22 @@ def promote_title(html, section):
     return html[:a] + '<h1' + h.group(1) + '>' + h.group(2) + '</h1>' + html[b:]
 
 
+def featured_site():
+    """The website card shown on home: the one marked data-featured in the Websites section, else the first.
+    Home keeps it short (screens, name, type, Visit button). The full text stays in the Websites section on /work."""
+    sec = BODY[BODY.index('id="sites"'):]
+    sec = sec[:sec.index('</section>')]
+    cards = re.findall(r'[ \t]*<article class="site-card"[^>]*>.*?</article>', sec, re.S)
+    card = next((c for c in cards if 'data-featured' in c.split('>', 1)[0]), cards[0])
+    card = re.sub(r'<article class="site-card"[^>]*>', '<article class="site-card">', card).strip()
+    # home shows only the screens, the name, the type and the Visit button; the number, text and tags stay on /work
+    card = re.sub(r'\s*<span class="site-num">.*?</span>', '', card, flags=re.S)
+    card = re.sub(r'\s*<p class="site-desc">.*?</p>', '', card, flags=re.S)
+    card = re.sub(r'\s*<ul class="site-tags".*?</ul>', '', card, flags=re.S)
+    return card
+
+
+FEATURED_SITE = featured_site()
 ads_section = BODY[BODY.index('id="ads"'):]
 ADS = re.findall(r'<img[^>]*src="([^"]+)"', ads_section[:ads_section.index('</section>')])
 
@@ -100,7 +116,6 @@ for name, keep in PAGES.items():
     path = os.path.join(SITE, name)
     head = set_head(open(path, encoding='utf-8').read().split('<body>')[0], VIEW[name])
     body = BODY
-    body = remove_element(body, 'id="intro-splash"')          # the intro splash is switched off; it only cost a 250 KB image
     drop = list(HOME_ONLY) if keep else []
     for s in SECTIONS:
         if keep is None or s not in keep:
@@ -111,6 +126,8 @@ for name, keep in PAGES.items():
         body = promote_title(body, keep[0])
     else:  # home: the ads strip shows the static ads, which now live only on /work
         body = body.replace('<div class="hx-ads-run" id="hx-ads-run">', '<div class="hx-ads-run" id="hx-ads-run" data-ads="' + ' '.join(ADS) + '">')
+        body = body.replace('<div class="hx-sites-feature" id="hx-sites-feature"></div>',
+                            '<div class="hx-sites-feature" id="hx-sites-feature">\n          ' + FEATURED_SITE + '\n        </div>')
     if 'reels' in (keep or []):
         body = re.sub(r'(<div class="reel-track">\n).*?(\n\s*</div>)', lambda m: m.group(1) + reels.rstrip('\n') + m.group(2), body, count=1, flags=re.S)
     for src, only in ONLY_ON.items():
@@ -143,7 +160,7 @@ for pat in (r'<link rel="canonical"[^>]*>\n', r'<script type="application/ld\+js
 head, n = re.subn(r"if \(window\.FA_ROUTE\.viewFromLocation\(\)\) return;\n\s*document\.documentElement\.classList\.add\('site-locked'\);",
                   "document.documentElement.setAttribute('data-view', 'notfound');   // 404: no landing gate, only the message", head, count=1)
 assert n == 1
-body = remove_element(BODY, 'id="intro-splash"')
+body = BODY
 for marker in HOME_ONLY + ['id="' + x + '"' for x in SECTIONS] + EXTRA['ads']:
     body = remove_element(body, marker)
 body = re.sub(r'[ \t]*<script src="/js/(exp|ct)\.js"></script>\n', '', body)

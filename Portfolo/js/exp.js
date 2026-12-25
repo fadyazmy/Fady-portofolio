@@ -44,7 +44,8 @@
   }
   function setReels(reels, year, stagger) {
     String(year).split('').forEach(function (d, k) {
-      reels[k].style.transitionDelay = (stagger ? k * 70 : 0) + 'ms';
+      var moving = reels[k].getAnimations && reels[k].getAnimations().length;     // already rolling: carry on without a pause
+      reels[k].style.transitionDelay = (stagger && !moving ? k * 70 : 0) + 'ms';
       reels[k].style.transform = 'translateY(' + (-d * 10) + '%)';
     });
   }
@@ -186,6 +187,7 @@
 
   function lock(on) {
     root.classList.toggle('xp-intro-on', on);
+    root.classList.toggle('xp-intro-cover', on);               // fully covered: hx.js rests the background until the cover fades
     if (window.__lenis) { on ? window.__lenis.stop() : window.__lenis.start(); }
   }
   function endIntro() {
@@ -198,8 +200,9 @@
     if (introTl) introTl.kill();
     window.scrollTo({ top: 0, behavior: 'instant' });
     lock(true);
+    iReels.forEach(function (r) { r.style.transitionDuration = ''; });
     setReels(iReels, firstYear, false);
-    var line = intro.querySelector('.xpi-line-fill'), head = intro.querySelector('.xpi-head'), lis = [].slice.call(intro.querySelectorAll('.xpi-track li'));
+    var line = intro.querySelector('.xpi-line-fill'), head = intro.querySelector('.xpi-head'), track = intro.querySelector('.xpi-track'), lis = [].slice.call(intro.querySelectorAll('.xpi-track li'));
     gsap.set(intro, { autoAlpha: 1, pointerEvents: 'auto' });
     gsap.set(iBg, { autoAlpha: 1 });
     gsap.set(iRest, { autoAlpha: 1, y: 0 });
@@ -211,14 +214,19 @@
       .fromTo(intro.querySelector('.xpi-since span'), { yPercent: 110 }, { yPercent: 0, duration: .7, ease: 'power4.out' }, .15)
       .fromTo(intro.querySelectorAll('.xpi-year .xp-col'), { yPercent: 110 }, { yPercent: 0, duration: .8, stagger: .07, ease: 'power4.out' }, .3)
       .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: DUR, ease: 'power1.inOut' }, T0)
-      .fromTo(head, { left: '0%', autoAlpha: 0 }, { left: '100%', autoAlpha: 1, duration: DUR, ease: 'power1.inOut' }, T0)
+      .fromTo(head, { x: 0, autoAlpha: 0 }, { x: function () { return track.offsetWidth; }, autoAlpha: 1, duration: DUR, ease: 'power1.inOut' }, T0)
       .fromTo(intro.querySelector('.xpi-now'), { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: .4 }, T0 + DUR - .15);
-    /* each role pops when the line reaches it; the year rolls on as the line crosses into a new year */
+    /* each role pops when the line reaches it; the year rolls through to today in one move while the line crosses the years */
     var ease = gsap.parseEase('power1.inOut');
     var timeAt = function (p) { var lo = 0, hi = 1; for (var k = 0; k < 24; k++) { var m = (lo + hi) / 2; if (ease(m) < p) lo = m; else hi = m; } return T0 + lo * DUR; };
     lis.forEach(function (li) { tl.to(li, { autoAlpha: 1, scale: 1, duration: .45, ease: 'back.out(2.4)' }, timeAt(+li.getAttribute('data-p'))); });
-    for (var y = firstYear + 1; y * 12 <= nowM; y++) {
-      (function (yy) { tl.call(function () { setReels(iReels, yy, true); }, null, timeAt((yy * 12 - first) / span)); })(y);
+    var lastYear = Math.floor(nowM / 12);
+    if (lastYear > firstYear) {
+      var yearAt = function (y) { return timeAt((y * 12 - first) / span); }, from = yearAt(firstYear + 1);
+      tl.call(function () {
+        iReels.forEach(function (r) { r.style.transitionDuration = (yearAt(lastYear) + .7 - from).toFixed(2) + 's'; });
+        setReels(iReels, lastYear, false);
+      }, null, from);
     }
     tl.fromTo(intro.querySelector('.xpi-start-in'), { yPercent: 110 }, { yPercent: 0, duration: .8, ease: 'power4.out' }, T0 + DUR + .15)
       .fromTo(intro.querySelector('.xpi-start-ghost'), { yPercent: -110 }, { yPercent: 110, duration: 1, ease: 'power2.inOut' }, T0 + DUR + .2);
@@ -230,6 +238,7 @@
       var f = iYear.getBoundingClientRect(), t = aYear.getBoundingClientRect();
       fly.s = t.height / f.height; fly.dx = t.left - f.left; fly.dy = t.top - f.top;
       gsap.set(intro, { pointerEvents: 'none' });
+      root.classList.remove('xp-intro-cover');
       playHeader();
     }, null, X - .02)
       .to(iBg, { autoAlpha: 0, duration: 1.1, ease: 'power2.inOut' }, X)
